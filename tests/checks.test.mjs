@@ -35,6 +35,20 @@ test('moving a paragraph past its neighbours reports only the moved text', () =>
   assert.deepEqual(compareDocuments(after,next).changes.map(row => row.kind), ['移动'])
 })
 
+test('term matching respects both Unicode boundaries at different offsets', () => {
+  const doc = exampleDocument()
+  const row = { id: 'p', en: '', zh: '待译' }
+  doc.sections = [{ id: 's', titleZh: '边界', paragraphs: [row] }]
+  for (const [characters, expected] of [['𠀀é表9_\u0338', 0], ['🌲（）。/', 1]]) {
+    for (const ch of characters) {
+      for (const value of [ch + 'AI', 'AI' + ch]) {
+        row.en = 'x ' + value + ' y'
+        assert.equal(checkTerms(doc, 'AI = 人工智能').issues.length, expected, row.en)
+      }
+    }
+  }
+})
+
 test('bad glossary lines and contradictory mappings identify their position', () => {
   for (const value of ['A = B\nwrong', 'A = B\na = C','A = B\nB = |']) {
     assert.throws(()=>checkTerms(exampleDocument(),value), /第 2 行/)

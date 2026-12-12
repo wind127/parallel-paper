@@ -12,12 +12,16 @@ export type Change = {
 
 const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()
 const title = (section: Section) => section.titleZh || section.titleEn || '无标题章节'
-const nearWord = /[\p{L}\p{N}_]/u
+// Read a full Unicode code point on either side, including non-BMP letters.
+const wordBefore = /[\p{L}\p{M}\p{N}_]$/u
+const wordAfter = /^[\p{L}\p{M}\p{N}_]/u
 
 function matches(text: string, term: string) {
   let offset = text.indexOf(term)
   while (offset >= 0) {
-    if (!nearWord.test(text[offset - 1] ?? '') && !nearWord.test(text[offset + term.length] ?? '')) return true
+    const end = offset + term.length
+    if (!wordBefore.test(text.slice(Math.max(0, offset - 2), offset)) &&
+        !wordAfter.test(text.slice(end, end + 2))) return true
     offset = text.indexOf(term, offset + 1)
   }
   return false

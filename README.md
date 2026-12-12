@@ -4,6 +4,8 @@
 
 ![Parallel Paper 写作台，左侧为论文章节，中间逐段对照英文和中文](docs/workspace.png)
 
+[离线评测与复跑方法](evals/QUALITY.md)覆盖双语术语漏译定位，使用合成样例。
+
 ## 在本机打开
 
 安装 Node.js 22.17 或更高版本，在终端运行以下命令。

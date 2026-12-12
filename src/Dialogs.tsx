@@ -4,8 +4,9 @@ import { ArrowDownToLine, Check, FileText, FileArchive, Languages, X } from 'luc
 import type { ManuscriptController } from './useManuscript'
 import { importProse, readBackupFile } from './model'
 import type { Language } from './model'
+import { CheckPanel } from './CheckPanel'
 
-export type DialogName = 'settings' | 'export' | 'new' | 'import' | 'rename' | 'section' | 'edit-section'
+export type DialogName = 'settings' | 'export' | 'new' | 'import' | 'rename' | 'section' | 'edit-section' | 'checks'
 export type AIStatus = { configured: boolean; model: string; baseURL: string; hasApiKey: boolean }
 export const defaultAI: AIStatus = { configured: false, model: 'gpt-4o-mini', baseURL: 'https://api.openai.com/v1', hasApiKey: false }
 
@@ -78,6 +79,7 @@ export function Dialogs({ name, c, ai, setAI, close, notify }: Props) {
     } catch (err) { setError(err instanceof Error ? err.message : '操作失败，请重试。') }
     finally { setBusy(false) }
   }
+  if (name === 'checks') return <Modal title="术语与版本核对" close={close}><CheckPanel c={c} close={close}/></Modal>
   if (name === 'export') return <Modal title={titles[name]} close={close}>
     <p className="dialog-intro">选择正文语言，或保存包含段落修订记录的完整备份。</p>
     {([['both','中英对照','Markdown',Languages],['en','英文稿','Markdown',FileText],['zh','中文稿','Markdown',FileText],['backup','完整备份','JSON',FileArchive]] as const).map(([key,label,format,Icon]) =>

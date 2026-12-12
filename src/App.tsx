@@ -81,7 +81,7 @@ export default function App() {
             <GrowthRings/><span className="cover-top"><BookMarked size={18}/><Ellipsis size={18}/></span>
             <strong>{c.doc.title}</strong><span className="cover-bottom">论文手稿<ChevronDown size={12}/></span>
           </button>
-          {docMenu && <div className="doc-menu">{([['rename','重命名文稿',Pencil],['new','新建文稿',FilePlus2],['import','导入文稿',FolderOpen]] as const).map(([key,label,Icon]) => <button key={key} onClick={() => open(key)}><Icon size={15}/>{label}</button>)}</div>}
+          {docMenu && <div className="doc-menu">{([['rename','重命名文稿',Pencil],['new','新建文稿',FilePlus2],['import','导入文稿',FolderOpen],['checks','术语与版本核对',BookOpen]] as const).map(([key,label,Icon]) => <button key={key} onClick={() => open(key)}><Icon size={15}/>{label}</button>)}</div>}
         </div>
         <div className="side-caption outline-title"><span><ListTree size={15}/>论文目录</span><button className="icon-btn" title="添加章节" aria-label="添加章节" onClick={() => open('section')}><Plus size={17}/></button></div>
         <nav className="sections">{c.doc.sections.map((s,i) => <button key={s.id} aria-current={c.section.id === s.id ? 'page' : undefined}

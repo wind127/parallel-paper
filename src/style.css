@@ -94,6 +94,26 @@ button { -webkit-tap-highlight-color: transparent }
 .mobile-only,.scrim { display: none }
 .modal { border: 1px solid #dce1eb; border-radius: 13px; color: var(--navy); padding: 23px; width: min(430px,calc(100vw - 32px)); box-shadow: 0 25px 80px #18244233 }
 .modal::backdrop { background: #202b4759 }
+.modal:has(.pp-checks) { width: min(670px, calc(100vw - 28px)); max-height: 88dvh; overflow-y: auto }
+.pp-checks { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6 }
+.pp-checks .check-switch { display: flex; gap: 4px; padding: 4px; background: #f0f2f9; border-radius: 9px; margin-bottom: 14px }
+.check-switch button { flex: 1; border-radius: 6px; padding: 7px; color: var(--muted) }
+.check-switch button[aria-pressed=true] { color: var(--blue); background: white; box-shadow: 0 1px 4px #1824511a }
+.pp-checks textarea { padding: 10px; font: inherit; line-height: 1.5; width: 100%; resize: vertical; border: 1px solid #c9d0df; border-radius: 6px }
+.pp-checks label { min-width: 0; grid-template-columns: minmax(0,1fr) }
+.pp-checks .check-run { border-radius: 7px; background: var(--blue); color: white; padding: 8px 14px }
+.pp-checks .check-run:disabled { opacity: .55 }
+.pp-checks .check-entry, .pp-checks details { display: block; padding: 12px 0; border-top: 1px solid var(--line); text-align: left; width: 100%; overflow-wrap: anywhere }
+.pp-checks .check-entry:hover { background: #f5f7fd }
+.check-entry span { display: block; margin-top: 4px; font-size: 13px; color: var(--blue) }
+.pp-checks summary { cursor: pointer; font-weight: 600 }
+.pp-checks [role=alert] { color: #9d4032 }
+.pp-diff { margin: 10px 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere }
+.pp-diff p { margin: 4px 0; line-height: 1.7 }
+.pp-diff small { color: var(--muted); margin-right: 10px }
+.pp-diff del { background: #ffe7e3; color: #963f30 }
+.pp-diff ins { background: #dff4ec; color: #166548 }
+.pp-paragraph:focus { outline: 2px solid var(--blue); outline-offset: 2px }
 .modal-head { justify-content: space-between; gap: 15px; margin-bottom: 12px }
 .modal-head h2 { margin: 0; font-size: 20px }
 .dialog-intro,.form-note { color: #626d80; font-size: 13px; line-height: 1.65; margin: 8px 0 16px }

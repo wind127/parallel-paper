@@ -65,6 +65,7 @@ export function useManuscript() {
   const [sectionId, selectSection] = useState(initial.sectionId)
   const section = doc.sections.find(s => s.id === sectionId) ?? doc.sections[0]
   const [mode, setMode] = useState<Mode>('manual')
+  const [glossary, setGlossary] = useState('')
   const [autoSync, setAutoSyncState] = useState(initial.autoSync)
   const auto = useRef(autoSync)
   const [saveError, setSaveError] = useState<string | null>(initial.saveError)
@@ -354,6 +355,7 @@ export function useManuscript() {
     setActivity({})
     commit(next)
     saveNotes(drafts)
+    setGlossary('')
     const annotated = next.sections.find(section => section.paragraphs.some(item => drafts.has(item.id)))
     selectSection(annotated?.id ?? next.sections[0].id)
     setMode(annotated ? 'review' : 'manual')
@@ -361,6 +363,7 @@ export function useManuscript() {
 
   return {
     doc, section, selectSection, mode, setMode, activity, saveError, saving, autoSync, setAutoSync,
+    glossary, setGlossary,
     notes, changeNote, noteSaveError,
     edit, restore, markAligned, addParagraph, deleteParagraph, addSection, renameSection, deleteSection,
     sync: (id: string, source?: Language) => assist(id, 'translate', source),

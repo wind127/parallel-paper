@@ -136,7 +136,7 @@
 .pp-history summary > svg { flex-shrink: 0; transform: rotate(-90deg); }
 .pp-history details[open] summary > svg { transform: none; }
 .pp-history time { margin-left: auto; color: var(--pp-dim); white-space: nowrap; font-size: 12px; }
-.pp-revision-text { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; white-space: pre-wrap; }
+.pp-revision-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; white-space: pre-wrap; }
 .pp-history details > button { margin-top: 7px; }
 .pp-delete-confirm { background: #fff6f3; border-radius: 6px; color: #82422a; padding: 7px 10px; }
 .pp-delete-confirm button:last-child { color: #a53429; }

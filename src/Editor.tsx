@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import type { ManuscriptController } from './useManuscript'
 import type { Paragraph } from './model'
+import { TextChange } from './CheckPanel'
 import './editor.css'
 
 type Language = 'en' | 'zh'
@@ -110,7 +111,7 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
   const fieldProps = { paragraph: p, number, controller: c }
 
   return (
-    <article className={'pp-paragraph' + (busy ? ' pp-paragraph-busy' : '')} aria-label={'第 ' + number + ' 段'}>
+    <article id={'paragraph-' + p.id} tabIndex={-1} className={'pp-paragraph' + (busy ? ' pp-paragraph-busy' : '')} aria-label={'第 ' + number + ' 段'}>
       <div className="pp-pair">
         <div className="pp-row-gutter" ref={menuRef}>
           <button type="button" className={'pp-paragraph-number' + (menu ? ' pp-menu-open' : '')}
@@ -187,7 +188,11 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
           <summary><ChevronDown size={14} /><span>{revision.label}</span>
             <time dateTime={new Date(revision.at).toISOString()}>{new Date(revision.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
           </summary>
-          <div className="pp-revision-text"><p lang="en">{revision.en || '（空）'}</p><p>{revision.zh || '（空）'}</p></div>
+          <div className="pp-revision-text">
+            <TextChange before={revision.en} after={p.en}/>
+            <TextChange before={revision.zh} after={p.zh}/>
+            {revision.en === p.en && revision.zh === p.zh && <p>双语正文与当前版本相同。</p>}
+          </div>
           <button onClick={() => { c.restore(p.id, revision.id); setHistory(false); setCompletion('') }}>
             <RotateCcw size={13} />恢复此版本</button>
         </details>)}
@@ -215,7 +220,7 @@ export default function Editor({ controller: c, onConfigureAI }: EditorProps) {
   }
   return (
     <div className="pp-editor" ref={paperRef}>
-      <section className="pp-paper" aria-label={(c.section.titleZh || c.section.titleEn) + '双语编辑区'}>
+      <section className="pp-paper" tabIndex={-1} aria-label={(c.section.titleZh || c.section.titleEn) + '双语编辑区'}>
         <header className="pp-section-heading">
           <div className="pp-section-meta"><span className="pp-section-rule" />第 {pad(index)} 节</div>
           <h2><span lang={c.section.titleEn ? "en" : "zh-CN"}>{c.section.titleEn || c.section.titleZh}</span>{c.section.titleEn && c.section.titleZh && <small>{c.section.titleZh}</small>}</h2>

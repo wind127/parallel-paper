@@ -12,6 +12,18 @@ test('separate references, values and numeric citations without counting twice',
   assert.deepEqual(risk(['not 50%', '50'], ['yes', '']).map(x => x.kind), ['number','polarity','missing'])
 })
 
+test('ranges stay ordered, while equivalent separators and decimals agree', () => {
+  assert.deepEqual(risk(['10–20%', '10-20%'], ['-8 to -2', '−8 至 −2'], ['1.50%', '1.5%']), [])
+  for (const sample of [['10–20%', '20–10%'], ['-8 to -2', '8 至 2'], ['30%', '30']]) {
+    assert.deepEqual(risk(sample).map(r => r.kind), ['number'])
+  }
+})
+
+test('subfigures preserve their letter in parentheses', () => {
+  assert.deepEqual(risk(['Fig. 3(b)', '图 3b']), [])
+  assert.deepEqual(risk(['Figure 3(a)', '图 3（b）']).map(r => r.kind), ['reference'])
+})
+
 test('jump to either side of an explicit definition conflict', () => {
   const [row] = risk(['Deep learning (DL)', '深度学习'], ['Data lake (DL)', '数据湖'])
   assert.equal(row.kind, 'definition')

@@ -76,20 +76,39 @@ export const riskNames: Record<RiskKind, string> = {
   citation: '文献序号', missing: '缺少对照', definition: '跨章缩写',
 }
 
+const magnitude = /[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:\s*%)?/.source
+// Keep both endpoints together when the paragraph's values are sorted.
+// The sign in a negative endpoint belongs to the number, not the separator.
+const quantity = new RegExp('(' + magnitude + ')(?:\\s*(?:[-–—~至到]|\\bto\\b)\\s*(' + magnitude + '))?', 'g')
+
+function decimal(token: string) {
+  // Avoid rounding long decimals through Number.
+  return token.replace(/\s/g, '').replace(/^([+-]?)\./, (_, sign) => sign + '0.')
+    .replace(/\.\d+/, part => {
+      let end = part.length
+      while (part[end - 1] === '0') end--
+      return end > 1 ? part.slice(0, end) : ''
+    })
+}
+
+function numericSignals(text: string) {
+  const grouped = text.replace(/(\d),(?=\d{3}(?:\D|$))/g, '$1')
+  return Array.from(grouped.matchAll(quantity), ([, low, high]) =>
+    high ? decimal(low) + '–' + decimal(high) : decimal(low))
+}
+
 function signals(value: string) {
   const references: string[] = [], citations: string[] = []
   const text = normalize(value).replace(/−/g, '-')
-    .replace(/(\bfig(?:ure)?\.?|\btable|图|表)\s*(\d+(?:[.-]\d+)*[a-z]?)/g, (_, type, id) => {
-      references.push((/table|表/.test(type) ? '表' : '图') + id)
+    .replace(/(\bfig(?:ure)?\.?|\btable|图|表)\s*(\d+(?:[.-]\d+)*)(?:\s*\(([a-z])\)|([a-z])(?![a-z]))?/g, (_, type, id, part, letter) => {
+      references.push((/table|表/.test(type) ? '表' : '图') + id + (part ?? letter ?? ''))
       return ' '
     })
     .replace(/\[\s*(\d+(?:\s*[,，–-]\s*\d+)*)\s*\]/g, (_, ids) => {
       citations.push(ids.replace(/\s/g, '').replace(/–/g, '-'))
       return ' '
     })
-  const numbers = (text.replace(/(\d),(?=\d{3}(?:\D|$))/g, '$1')
-    .match(/[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:\s*%)?/g) ?? [])
-    .map(token => token.replace(/\s/g, ''))
+  const numbers = numericSignals(text)
   return {
     reference: references.sort(), citation: citations.sort(), number: numbers.sort(),
     polarity: /\b(?:no|not|never|without|neither|cannot)\b|n['’]t\b|未|没有|并非|无|不/.test(text) ? ['否定'] : [],

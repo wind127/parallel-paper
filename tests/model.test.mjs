@@ -2,8 +2,34 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   exampleDocument, getParagraph, importProse, markdown, markEdited, paragraph,
-  parseBackup, replaceParagraph, withSnapshot,
+  parseBackup, readBackupFile, replaceParagraph, serializeBackup, withSnapshot,
 } from '../src/model.ts'
+
+test('private backups round-trip drafts across sections separately from the manuscript', () => {
+  const original = exampleDocument()
+  const first = original.sections[0].paragraphs[0].id
+  const last = original.sections.at(-1).paragraphs[0].id
+  const doc = replaceParagraph(original, first, before => ({ ...withSnapshot(before, 'edit'), en: 'Changed', dirty: 'both' }))
+  const notes = new Map([[first, '批注甲\n原样保留空格  '], [last, '批注乙']])
+  const raw = serializeBackup(doc, notes)
+  assert.deepEqual(readBackupFile(raw), { doc, notes })
+  assert.throws(() => parseBackup(raw), /备份/)
+  const plain = serializeBackup(readBackupFile(raw).doc)
+  assert.deepEqual(readBackupFile(plain), { doc, notes: new Map() })
+  assert.deepEqual(parseBackup(plain), doc)
+  assert.doesNotMatch(plain, /批注[甲乙]/)
+  for (const language of ['zh', 'en', 'both']) assert.doesNotMatch(markdown(doc, language), /批注[甲乙]/)
+})
+
+test('invalid note values, non-paragraph targets and malformed documents are rejected together', () => {
+  const manuscript = exampleDocument()
+  const id = manuscript.sections[0].paragraphs[0].id
+  for (const notes of [null, [], { abstract: 'wrong' }, { missing: 'wrong' }, { [id]: false }, { [id]: '' }]) {
+    assert.throws(() => readBackupFile(JSON.stringify({ version: 2, manuscript, notes })), /批注/)
+  }
+  assert.throws(() => readBackupFile(JSON.stringify({ version: 2, manuscript: {}, notes: {} })), /备份/)
+  assert.throws(() => readBackupFile('{'), /JSON/)
+})
 
 test('a second independently edited language requires an explicit direction', () => {
   for (const source of ['en', 'zh']) {

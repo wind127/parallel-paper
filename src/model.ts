@@ -135,6 +135,10 @@ const validPassage = (v: JsonObject) => typeof v.en === 'string' && typeof v.zh 
 export function parseBackup(raw: string): Manuscript {
   let doc: unknown
   try { doc = JSON.parse(raw) } catch { throw new Error('文件不是有效的 JSON 备份。') }
+  return validateDocument(doc)
+}
+
+function validateDocument(doc: unknown): Manuscript {
   const invalid = () => new Error('备份内容不完整或格式不受支持，当前稿件已保留。')
   if (!object(doc) || doc.version !== 1 || !validId(doc.id) || typeof doc.title !== 'string' ||
       !timestamp(doc.updatedAt) || !Array.isArray(doc.sections) || !doc.sections.length) throw invalid()
@@ -155,7 +159,29 @@ export function parseBackup(raw: string): Manuscript {
       }
     }
   }
-  return doc as unknown as Manuscript
+  const { version, id, title, updatedAt, sections } = doc
+  return { version, id, title, updatedAt, sections } as Manuscript
+}
+
+export function serializeBackup(doc: Manuscript, notes?: ReadonlyMap<string, string>): string {
+  if (!notes?.size) return JSON.stringify(doc, null, 2)
+  return JSON.stringify({ version: 2, manuscript: doc, notes: Object.fromEntries(notes) }, null, 2)
+}
+
+export function readBackupFile(raw: string) {
+  let data: unknown
+  try { data = JSON.parse(raw) } catch { throw new Error('文件不是有效的 JSON 备份。') }
+  const notes = new Map<string, string>()
+  if (!object(data) || data.version !== 2) return { doc: validateDocument(data), notes }
+  const doc = validateDocument(data.manuscript)
+  const invalid = () => new Error('备份的批注草稿无效或不属于当前文稿，原稿已保留。')
+  if (!object(data.notes)) throw invalid()
+  const paragraphs = new Set(doc.sections.flatMap(section => section.paragraphs.map(item => item.id)))
+  for (const [id, text] of Object.entries(data.notes)) {
+    if (!paragraphs.has(id) || typeof text !== 'string' || !text.length) throw invalid()
+    notes.set(id, text)
+  }
+  return { doc, notes }
 }
 
 const academicHeadings = [

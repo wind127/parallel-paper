@@ -94,6 +94,7 @@ export default function App() {
         <div className={'saved' + (c.saveError ? ' warning' : '')}><i className="dot ready"/>{c.saveError ? '本地保存异常' : c.saving ? '正在保存' : '已保存到本机'}</div>
       </div>
       {c.saveError && <div role="alert" className="save-error">{c.saveError}<button onClick={() => open('export')}>导出备份</button></div>}
+      {c.noteSaveError && <div role="alert" className="save-error">批注仅在内存中，请勾选「包含批注草稿」导出备份。<button onClick={() => open('export')}>导出备份</button></div>}
       <div className="writing-tools"><div className="modes" role="group" aria-label="写作模式">
         <button aria-pressed={c.mode === 'manual'} onClick={() => c.setMode('manual')}><Pencil size={15}/>手动编辑</button>
         <button aria-pressed={c.mode === 'review'} onClick={() => c.setMode('review')}><MessageSquareText size={16}/>AI 批注</button>
@@ -101,7 +102,7 @@ export default function App() {
         if (!c.autoSync && !ai.configured) { setEnableAfterSetup(true); open('settings'); return }
         c.setAutoSync(!c.autoSync)
       }} title="暂停输入后，将编辑中的段落翻译到另一栏"><ArrowLeftRight size={15}/><span>自动同步</span><i/></button></div>
-      <Editor controller={c} onConfigureAI={() => open('settings')}/>
+      <Editor key={c.doc.id} controller={c} onConfigureAI={() => open('settings')}/>
       <div className="paper-stats"><span><Layers size={14}/>{c.section.paragraphs.length} 段<span className="stat-sep">/</span>{words} 英文词<span className="stat-sep">/</span>{chars} 汉字</span>
         <button onClick={() => open('edit-section')}><Pencil size={13}/>编辑节名</button></div>
     </div></main>

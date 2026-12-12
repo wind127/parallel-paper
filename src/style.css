@@ -108,6 +108,10 @@ button { -webkit-tap-highlight-color: transparent }
 .export-choice:hover { background: #f4f6fc }
 .export-choice svg { color: #6275ac }
 .export-choice small { margin-left: auto; color: #6c768c }
+.backup-notes { background: #f4f6fc; padding: 12px 14px; border-radius: 8px; margin-top: 8px }
+.backup-notes label { display: flex; align-items: center; margin: 0; gap: 8px; cursor: pointer }
+.backup-notes input { width: 16px; height: 16px; margin: 0; accent-color: #435db3; flex: none }
+.backup-notes p { font-size: 12px; line-height: 1.6; margin: 6px 0 0 24px; color: #53627b }
 .toast { position: fixed; z-index: 9; bottom: 50px; left: 50%; transform: translateX(-50%); gap: 8px; padding: 11px 16px; border-radius: 8px; background: #293653; color: white; font-size: 13px; box-shadow: 0 2px 8px #18244222 }
 @media(min-width:1500px) { .workspace { grid-template-columns: 275px 1fr } .masthead { grid-template-columns: 275px 1fr } .sidebar-scroll { padding-inline: 21px } }
 @media(max-width:1000px) { .workspace { grid-template-columns: 207px 1fr } .masthead { grid-template-columns: 207px 1fr } .sidebar-scroll { padding-inline: 11px } .top-right { padding-inline: 20px } .desk-inner { padding-inline: 18px } }

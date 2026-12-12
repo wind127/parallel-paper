@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { ArrowDownToLine, Check, FileText, FileArchive, Languages, X } from 'lucide-react'
 import type { ManuscriptController } from './useManuscript'
-import { importProse, parseBackup } from './model'
+import { importProse, readBackupFile } from './model'
 import type { Language } from './model'
 
 export type DialogName = 'settings' | 'export' | 'new' | 'import' | 'rename' | 'section' | 'edit-section'
@@ -44,7 +44,13 @@ export function Dialogs({ name, c, ai, setAI, close, notify }: Props) {
   const [remove, setRemove] = useState(false)
   const [file, setFile] = useState<File>()
   const [source, setSource] = useState<Language>('en')
-  const backup = () => download(c.doc.title + '.parallel.json', c.exportBackup(), 'application/json')
+  const [includeNotes, setIncludeNotes] = useState(false)
+  const backup = () => download(c.doc.title + (includeNotes ? '.notes.parallel.json' : '.parallel.json'), c.exportBackup(includeNotes), 'application/json')
+  const noteOption = c.notes.size > 0 && <div className="backup-notes">
+    <label><input type="checkbox" checked={includeNotes} onChange={event => setIncludeNotes(event.target.checked)}/>
+      {name === 'export' ? '完整备份' : '当前文稿副本'}包含批注草稿（{c.notes.size} 条）</label>
+    <p>批注将以明文保存在 JSON 中。Markdown 始终不含批注。</p>
+  </div>
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (busy) return
@@ -59,8 +65,10 @@ export function Dialogs({ name, c, ai, setAI, close, notify }: Props) {
       } else if (name === 'import') {
         if (!file || !/\.(md|markdown|txt|json)$/i.test(file.name)) throw Error('请选择 Markdown、纯文本或 JSON 文稿备份。')
         const raw = await file.text()
-        const imported = /\.json$/i.test(file.name) ? parseBackup(raw) : importProse(raw, source, file.name)
-        backup(); c.importBackup(JSON.stringify(imported)); notify('已导入文稿')
+        const imported = /\.json$/i.test(file.name) ? readBackupFile(raw) : { doc: importProse(raw, source, file.name), notes: new Map<string, string>() }
+        backup()
+        c.importBackup(imported.doc, imported.notes)
+        notify(imported.notes.size ? '已恢复文稿和 ' + imported.notes.size + ' 条批注草稿' : '已导入文稿')
       } else if (name === 'new') {
         backup(); c.newDocument(title); notify('已新建文稿')
       } else if (name === 'rename') c.renameDocument(title)
@@ -78,6 +86,7 @@ export function Dialogs({ name, c, ai, setAI, close, notify }: Props) {
         else download(c.doc.title + '-' + key + '.md', c.exportMarkdown(key), 'text/markdown;charset=utf-8')
         notify('已导出' + label); close()
       }}><Icon size={19}/><span>{label}</span><small>{format}</small><ArrowDownToLine size={15}/></button>)}
+    {noteOption}
   </Modal>
   return <Modal title={titles[name]} close={close}><form onSubmit={submit}>
     {name === 'settings' ? <>
@@ -93,6 +102,7 @@ export function Dialogs({ name, c, ai, setAI, close, notify }: Props) {
       <label>{name.includes('section') ? '英文节名' : '文稿名称'}<input autoFocus required maxLength={300} value={title} onChange={e => setTitle(e.target.value)}/></label>
       {name.includes('section') && <label>中文节名<input required maxLength={300} value={zh} onChange={e => setZh(e.target.value)}/></label>}
     </>}
+    {(name === 'new' || name === 'import' || remove) && noteOption}
     {error && <p className="form-error" role="alert">{error}</p>}
     <div className="modal-actions">
       {name === 'edit-section' && c.doc.sections.length > 1 && <button type="button" className="text-danger" onClick={() => setRemove(!remove)}>删除章节</button>}

@@ -15,18 +15,6 @@ type ParagraphProps = EditorProps & { paragraph: Paragraph; number: number }
 const pad = (n: number) => String(n).padStart(2, '0')
 const langName = { en: '英文', zh: '中文' }
 const opposite = { en: 'zh', zh: 'en' } as const
-const draftKey = (id: string) => 'parallel-paper:note:' + id
-
-function readNote(id: string) {
-  try { return sessionStorage.getItem(draftKey(id)) || '' } catch { return '' }
-}
-
-function writeNote(id: string, note: string) {
-  try {
-    if (note) sessionStorage.setItem(draftKey(id), note)
-    else sessionStorage.removeItem(draftKey(id))
-  } catch { /* The current editing session can continue in memory. */ }
-}
 
 function WritingField({ paragraph, language, number, controller }: ParagraphProps & { language: Language }) {
   const composing = useRef(false)
@@ -60,8 +48,8 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
   const [menu, setMenu] = useState(false)
   const [history, setHistory] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [editingNote, setEditingNote] = useState(() => Boolean(readNote(p.id)))
-  const [note, setNote] = useState(() => readNote(p.id))
+  const note = c.notes.get(p.id) ?? ''
+  const [editingNote, setEditingNote] = useState(() => Boolean(note))
   const [preferredSource, setPreferredSource] = useState<Language>('en')
   const [completion, setCompletion] = useState('')
   const menuRef = useRef<HTMLDivElement>(null)
@@ -103,8 +91,7 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
     if (!canRevise) return
     const applied = await c.revise(p.id, note.trim(), source)
     if (applied) {
-      writeNote(p.id, '')
-      setNote('')
+      c.changeNote(p.id, '')
       setEditingNote(false)
       setCompletion('已按批注修订')
     }
@@ -117,11 +104,6 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
   useEffect(() => {
     if (p.dirty) setCompletion('')
   }, [p.dirty])
-
-  function changeNote(value: string) {
-    setNote(value)
-    writeNote(p.id, value)
-  }
 
   const dirtySide = p.dirty === 'both' ? null : p.dirty
   const syncSource = dirtySide && (p[dirtySide].trim() ? dirtySide : opposite[dirtySide])
@@ -174,7 +156,7 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
         <label className="pp-note-label"><MessageSquarePlus size={15} />
           第 {number} 段批注
           <textarea ref={noteRef} value={note} placeholder="例如：保留研究结论，简化英文句式，并同步中文。"
-            rows={2} disabled={busy} onChange={event => changeNote(event.target.value)}
+            rows={2} disabled={busy} onChange={event => c.changeNote(p.id, event.target.value)}
             onCompositionStart={() => { composing.current = true }}
             onCompositionEnd={() => { composing.current = false }}
             onKeyDown={event => {
@@ -214,7 +196,7 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
       {confirmDelete && <div className="pp-delete-confirm" role="group" aria-label="确认删除段落">
         <span>删除第 {number} 段的双语正文及修订记录？</span>
         <button autoFocus onClick={() => setConfirmDelete(false)}>保留段落</button>
-        <button onClick={() => { writeNote(p.id, ''); c.deleteParagraph(p.id) }}>确认删除</button>
+          <button onClick={() => c.deleteParagraph(p.id)}>确认删除</button>
       </div>}
     </article>
   )

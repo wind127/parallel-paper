@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   createDocument, exampleDocument, getParagraph, markdown, markEdited,
-  paragraph, parseBackup, replaceParagraph, uid, withSnapshot,
+  paragraph, parseBackup, replaceParagraph, serializeBackup, uid, withSnapshot,
 } from './model'
 import type { Language, Manuscript, Mode } from './model'
 
 const documentKey = 'parallel-paper.manuscript.v1'
 const viewKey = 'parallel-paper.view.v1'
+const notesKey = (doc: Manuscript) => 'parallel-paper:notes:' + doc.id
 const conflictMessage = '另一标签页已保存不同的稿件。本页的改动保留在内存中，请先导出备份。'
 const inaccessibleMessage = '浏览器无法保存稿件，请下载 JSON 备份以保留改动。'
 interface Activity { busy: boolean; error?: string }
@@ -16,6 +17,21 @@ interface Session {
   sectionId: string
   autoSync: boolean
   saveError: string | null
+}
+
+function loadNotes(doc: Manuscript) {
+  const notes = new Map<string, string>()
+  try {
+    const saved = sessionStorage.getItem(notesKey(doc))
+    const values = saved === null ? null : JSON.parse(saved)
+    for (const section of doc.sections) {
+      for (const { id } of section.paragraphs) {
+        const text = values === null ? sessionStorage.getItem('parallel-paper:note:' + id) : values[id]
+        if (typeof text === 'string' && text) notes.set(id, text)
+      }
+    }
+  } catch { return notes }
+  return notes
 }
 
 function loadSession(): Session {
@@ -43,6 +59,9 @@ export function useManuscript() {
   const [initial] = useState(loadSession)
   const [doc, setDoc] = useState(initial.doc)
   const current = useRef(doc)
+  const [notes, setNotes] = useState(() => loadNotes(initial.doc))
+  const activeNotes = useRef(notes)
+  const [noteSaveError, setNoteSaveError] = useState(false)
   const [sectionId, selectSection] = useState(initial.sectionId)
   const section = doc.sections.find(s => s.id === sectionId) ?? doc.sections[0]
   const [mode, setMode] = useState<Mode>('manual')
@@ -58,6 +77,22 @@ export function useManuscript() {
   const translateTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   const requests = useRef(new Map<string, AbortController>())
   const typing = useRef({ id: '', lang: '', at: 0 })
+
+  function saveNotes(next: Map<string, string>) {
+    activeNotes.current = next
+    setNotes(next)
+    try {
+      sessionStorage.setItem(notesKey(current.current), JSON.stringify(Object.fromEntries(next)))
+      setNoteSaveError(false)
+    } catch { setNoteSaveError(next.size > 0) }
+  }
+
+  function changeNote(id: string, text: string) {
+    const next = new Map(activeNotes.current)
+    if (text) next.set(id, text)
+    else next.delete(id)
+    saveNotes(next)
+  }
 
   function flush(silent = false) {
     clearTimeout(saveTimer.current)
@@ -128,7 +163,7 @@ export function useManuscript() {
     const otherTab = (event: StorageEvent) => {
       if (event.key !== documentKey && event.key !== null) return
       if (event.newValue === baseline.current) return
-      if (pendingSave.current || event.newValue === null) {
+      if (pendingSave.current || activeNotes.current.size || event.newValue === null) {
         setSaveError(conflictMessage)
         return
       }
@@ -279,6 +314,7 @@ export function useManuscript() {
 
   function deleteParagraph(id: string) {
     cancel(id)
+    if (activeNotes.current.has(id)) changeNote(id, '')
     const draft = current.current
     commit({ ...draft, sections: draft.sections.map(s => ({ ...s, paragraphs: s.paragraphs.filter(p => p.id !== id) })) })
   }
@@ -300,28 +336,39 @@ export function useManuscript() {
     const draft = current.current
     const removing = draft.sections.find(s => s.id === id)
     if (!removing || draft.sections.length === 1) return
-    for (const p of removing.paragraphs) cancel(p.id)
+    const remaining = new Map(activeNotes.current)
+    for (const p of removing.paragraphs) {
+      cancel(p.id)
+      remaining.delete(p.id)
+    }
+    if (remaining.size !== activeNotes.current.size) saveNotes(remaining)
     const sections = draft.sections.filter(s => s.id !== id)
     if (section.id === id) selectSection(sections[0].id)
     commit({ ...draft, sections })
   }
 
-  function replaceDocument(next: Manuscript) {
+  function replaceDocument(next: Manuscript, drafts = new Map<string, string>()) {
+    if (unreadable.current) throw new Error('原稿无法读取，请先保留原始数据。')
+    if (localStorage.getItem(documentKey) !== baseline.current) throw new Error(conflictMessage)
     cancelAll()
     setActivity({})
     commit(next)
-    selectSection(next.sections[0].id)
+    saveNotes(drafts)
+    const annotated = next.sections.find(section => section.paragraphs.some(item => drafts.has(item.id)))
+    selectSection(annotated?.id ?? next.sections[0].id)
+    setMode(annotated ? 'review' : 'manual')
   }
 
   return {
     doc, section, selectSection, mode, setMode, activity, saveError, saving, autoSync, setAutoSync,
+    notes, changeNote, noteSaveError,
     edit, restore, markAligned, addParagraph, deleteParagraph, addSection, renameSection, deleteSection,
     sync: (id: string, source?: Language) => assist(id, 'translate', source),
     revise: (id: string, instruction: string, source?: Language) => assist(id, 'revise', source, instruction),
     renameDocument: (title: string) => commit({ ...current.current, title: title.trim() || '未命名论文' }),
     newDocument: (title: string) => replaceDocument(createDocument(title)),
-    importBackup: (raw: string) => replaceDocument(parseBackup(raw)),
-    exportBackup: () => JSON.stringify(current.current, null, 2),
+    importBackup: (imported: Manuscript, drafts?: Map<string, string>) => replaceDocument({ ...imported, id: uid() }, drafts),
+    exportBackup: (includeNotes = false) => serializeBackup(current.current, includeNotes ? activeNotes.current : undefined),
     exportMarkdown: (lang: Language | 'both') => markdown(current.current, lang),
   }
 }

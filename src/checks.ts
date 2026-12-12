@@ -31,7 +31,7 @@ export function checkTerms(doc: Manuscript, input: string) {
   const glossary = new Map<string, string[]>()
   for (const [index, line] of input.split(/\r?\n/).entries()) {
     if (!line.trim()) continue
-    const fields = line.normalize('NFKC').split('=')
+    const fields = line.normalize('NFKC').replace(/\p{Cf}/gu, '').split('=')
     const term = normalize(fields[0])
     const options = [...new Set((fields[1] ?? '').split('|').map(normalize))]
     if (fields.length !== 2 || !term || term.length > 120 || options.length > 8 ||
@@ -67,6 +67,70 @@ export function checkTerms(doc: Manuscript, input: string) {
     })
   }
   return { issues, hits, terms: glossary.size }
+}
+
+type RiskKind = 'number' | 'polarity' | 'reference' | 'citation' | 'missing' | 'definition'
+export type AlignmentRisk = { kind: RiskKind; label: string; detail: string; target: Location; previous?: Location }
+export const riskNames: Record<RiskKind, string> = {
+  number: '数值或百分比', polarity: '否定表达', reference: '图表编号',
+  citation: '文献序号', missing: '缺少对照', definition: '跨章缩写',
+}
+
+function signals(value: string) {
+  const references: string[] = [], citations: string[] = []
+  const text = normalize(value).replace(/−/g, '-')
+    .replace(/(\bfig(?:ure)?\.?|\btable|图|表)\s*(\d+(?:[.-]\d+)*[a-z]?)/g, (_, type, id) => {
+      references.push((/table|表/.test(type) ? '表' : '图') + id)
+      return ' '
+    })
+    .replace(/\[\s*(\d+(?:\s*[,，–-]\s*\d+)*)\s*\]/g, (_, ids) => {
+      citations.push(ids.replace(/\s/g, '').replace(/–/g, '-'))
+      return ' '
+    })
+  const numbers = (text.replace(/(\d),(?=\d{3}(?:\D|$))/g, '$1')
+    .match(/[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:\s*%)?/g) ?? [])
+    .map(token => token.replace(/\s/g, ''))
+  return {
+    reference: references.sort(), citation: citations.sort(), number: numbers.sort(),
+    polarity: /\b(?:no|not|never|without|neither|cannot)\b|n['’]t\b|未|没有|并非|无|不/.test(text) ? ['否定'] : [],
+  }
+}
+
+export function checkAlignment(doc: Manuscript): AlignmentRisk[] {
+  const issues: AlignmentRisk[] = []
+  const definitions = new Map<string, { section: string; phrase: string; where: Location; label: string }>()
+  for (const section of doc.sections) {
+    section.paragraphs.forEach(({ id, en, zh }, index) => {
+      const label = title(section) + ' · 第 ' + (index + 1) + ' 段'
+      const target = { sectionId: section.id, paragraphId: id }
+      const left = signals(en), right = signals(zh)
+      if (Boolean(en.trim()) !== Boolean(zh.trim())) {
+        issues.push({ kind: 'missing', label, target, detail: en.trim() ? '中文段落为空' : '英文段落为空' })
+      } else {
+        for (const kind of ['number', 'reference', 'citation', 'polarity'] as const) {
+          const a = left[kind].join('、'), b = right[kind].join('、')
+          if (a !== b) issues.push({ kind, label, target, detail: '英 ' + (a || '未找到') + '　/　中 ' + (b || '未找到') })
+        }
+      }
+      // Only compare explicit English definitions in different sections.
+      const full = en.normalize('NFKC')
+      for (const match of full.matchAll(/\(([A-Z][A-Z0-9-]{1,9})\)/g)) {
+        const term = match[1]
+        const words = full.slice(Math.max(0, match.index! - 160), match.index).match(/[A-Za-z]+(?:[- ][A-Za-z]+)*\s*$/)?.[0].trim()
+        if (!words) continue
+        const parts = words.split(/[- ]/)
+        const tail = parts.slice(-term.length)
+        const phrase = (tail.map(p => p[0]).join('').toUpperCase() === term ? tail : parts.slice(-1)).join(' ')
+        const first = definitions.get(term)
+        if (!first) definitions.set(term, { section: section.id, phrase, where: target, label })
+        else if (first.section !== section.id && normalize(first.phrase) !== normalize(phrase)) {
+          issues.push({ kind: 'definition', target, label, previous: first.where,
+            detail: term + ' · ' + first.label + ' 的 ' + first.phrase + ' / 本段的 ' + phrase })
+        }
+      }
+    })
+  }
+  return issues
 }
 
 function entries(doc: Manuscript) {

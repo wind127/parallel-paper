@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { changedSpan, checkTerms, compareDocuments } from './checks'
+import { changedSpan, checkTerms, compareDocuments, checkAlignment, riskNames } from './checks'
 import type { Change } from './checks'
 import { readBackupFile } from './model'
 import type { Manuscript } from './model'
@@ -15,7 +15,10 @@ export function TextChange({ before, after }: { before: string; after: string })
 }
 
 export function CheckPanel({ c, close }: { c: ManuscriptController; close: () => void }) {
-  const [compare, setCompare] = useState(false)
+  const [tab, setTab] = useState('terms')
+  const compare = tab === 'compare'
+  const alignment = tab === 'alignment'
+  const risks = useMemo(() => alignment ? checkAlignment(c.doc) : [], [alignment, c.doc])
   const [query, setQuery] = useState('')
   const [baseline, setBaseline] = useState<Manuscript | null>(null)
   const [message, setMessage] = useState('')
@@ -57,13 +60,32 @@ export function CheckPanel({ c, close }: { c: ManuscriptController; close: () =>
     }))
   }
 
-  const count = compare ? difference?.changes.length : review && 'issues' in review ? review.issues.length : 0
+  const count = alignment ? risks.length : compare ? difference?.changes.length : review && 'issues' in review ? review.issues.length : 0
   return <div className="pp-checks">
     <div className="check-switch">
-      <button aria-pressed={!compare} onClick={() => setCompare(false)}>术语一致性</button>
-      <button aria-pressed={compare} onClick={() => setCompare(true)}>对比旧备份</button>
+      {Object.entries({terms: '术语一致性', alignment: '双语与跨章', compare: '对比旧备份'}).map(([key, name]) =>
+        <button key={key} aria-pressed={tab === key} onClick={() => { setTab(key); setLimit(25) }}>{name}</button>)}
     </div>
-    <div hidden={compare}>
+    <div hidden={!alignment}>
+      <p className="dialog-intro">按段比对数值、百分比、图表、方括号引文与否定词，跨章核对英文缩写。单位换算、同义改写和缩写猜测可能误报，请核对原文。</p>
+      <p role="status">{risks.length} 处待核对</p>
+      {risks.length > 0 && <button className="check-run" onClick={() => {
+        const body = risks.map(row => [riskNames[row.kind], row.label, row.detail].join(' · ')).join('\n')
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(new Blob([body], { type: 'text/plain;charset=utf-8' }))
+        link.download = '双语复查清单.txt'
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+      }}>导出复查清单</button>}
+      {risks.slice(0, limit).map((issue, index) => <div key={index}>
+        <button className="check-entry" onClick={() => locate(issue.target)}>
+          <strong>{riskNames[issue.kind]} · {issue.label}</strong>
+          <span>{issue.detail} →</span>
+        </button>
+        {issue.previous && <button className="check-run" onClick={() => locate(issue.previous!)}>回看首次定义</button>}
+      </div>)}
+    </div>
+    <div hidden={tab !== 'terms'}>
       <label>双语术语表
         <textarea rows={4} maxLength={16000} value={c.glossary}
           placeholder={'tree canopy = 树冠 | 林冠\nheat exposure = 热暴露'}

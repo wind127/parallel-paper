@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 366" width="1200" height="366" role="img" aria-labelledby="title desc">
+  <title id="title">同一段结论，两处差异</title>
+  <desc id="desc">英文稿中的图 3 和 24%，中文稿中的图 2 和 42%。双语核对提示两处差异，具体该保留哪一版由作者决定。</desc>
+  <rect width="1200" height="366" rx="22" fill="#f6f4ec"/>
+  <g font-family="Inter, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" fill="#232b46">
+    <path d="M48 96h1104M48 256h1104M600 120v106" stroke="#c9c9c8" stroke-width="2"/>
+    <g font-weight="700" font-size="25" fill="#424fc6">
+      <text x="52" y="64">EN　 Conclusion</text>
+      <text x="649" y="64">中　 结论</text>
+    </g>
+    <g fill="#ffdda0">
+      <rect x="124" y="145" width="171" height="61" rx="5"/>
+      <rect x="704" y="145" width="102" height="61" rx="5"/>
+    </g>
+    <g fill="#d5d7ff">
+      <rect x="323" y="145" width="113" height="61" rx="5"/>
+      <rect x="856" y="145" width="120" height="61" rx="5"/>
+    </g>
+    <g font-size="42" font-family="Georgia, 'Songti SC', SimSun, serif">
+      <text x="52" y="190">See</text>
+      <text x="210" y="190" text-anchor="middle">Figure 3</text>
+      <text x="303" y="190">(</text><text x="380" y="190" text-anchor="middle">24%</text><text x="441" y="190">).</text>
+      <text x="650" y="190">见</text><text x="755" y="190" text-anchor="middle">图 2</text>
+      <text x="808" y="190">（</text><text x="916" y="190" text-anchor="middle">42%</text><text x="980" y="190">）。</text>
+    </g>
+    <text x="52" y="322" font-size="27" font-weight="700">同一段落，2 处待核对</text>
+    <circle cx="666" cy="312" r="10" fill="#e8a02e"/>
+    <text x="691" y="322" font-size="27">图号　3 / 2</text>
+    <circle cx="910" cy="312" r="10" fill="#6872eb"/>
+    <text x="935" y="322" font-size="27">比例　24% / 42%</text>
+  </g>
+</svg>

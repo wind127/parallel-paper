@@ -1,30 +1,30 @@
-# Parallel Paper · 双语论文写作台
+# Parallel Paper · A bilingual writing workspace
 
-**英文写着 24%，中文还是 42%。交稿前，能把藏在两份稿子里的差异挑出来吗？**
+**The English draft says 24%. The Chinese draft still says 42%. Can you catch the mismatch before submission?**
 
-写英文论文、用中文和导师改稿时，把两种语言放在同一行。改一段，同步一段。交稿前一次核对全文的数字、图号和引文，点击差异就能回到原段。
+[简体中文](README.zh-CN.md) · **[Set up the workspace](#set-up-the-workspace)** · [Preview](docs/workspace.png) · [Reproduce both mismatches](#check-both-languages-across-chapters) · [Back up and export](#save-back-up-and-submit)
 
-**[一键部署](#一键部署)** · [查看写作台](docs/workspace.png) · [复现这两处差异](#一次核对两种语言和多个章节) · [备份与导出](#保存备份和交稿)
+Writing a paper in English and revising it with your advisor in Chinese? Keep the two versions side by side, one paragraph per row. Edit a paragraph and sync it in either direction. Before you submit, check numbers, figure references and citations across the manuscript. Click a discrepancy to return to its paragraph.
 
-[![同一段结论，英文稿的 Figure 3 和 24% 对应中文稿的图 2 和 42%。点击查看核对窗口。](docs/two-drafts.svg)](docs/alignment.png)
+[![The conclusion says Figure 3 and 24% in English, but Figure 2 and 42% in Chinese. Open the comparison panel.](docs/two-drafts.svg)](docs/alignment.png)
 
-## 一键部署
+## Set up the workspace
 
-把这句话发给能操作本机终端的 AI 助手。手动写作、全文核对、备份和导出可离线使用。双语同步与批注改写需要模型。
+Give this prompt to an AI assistant with access to your local terminal. Manual writing, manuscript checks, backup and export work offline. Bilingual sync and revisions based on comments require a model.
 
 ```text
-按 https://github.com/wind127/parallel-paper 的 README「正式部署」装好写作台，验证保存与双语同步，缺配置再提示我本机补齐。
+Follow “Personal setup” in the README at https://github.com/wind127/parallel-paper. Install the workspace and verify saving and bilingual sync. Prompt me to fill in missing settings locally.
 ```
 
-### 正式部署
+### Personal setup
 
-1. 按下方命令启动构建版。复用原地址和配置。用独立浏览器配置验证输入、刷新后保留和导出，勿覆盖用户当前文稿。打开文稿菜单即可新建，或[导入自己的 Markdown / TXT](#写一段再核对一段)。
-2. 先检查 [模型状态](http://127.0.0.1:4173/api/status)。复用用户已选择的兼容服务，未配置时按[连接模型](#连接模型)只提示补缺少的地址、模型名或密钥。密钥在本机填写，不要贴进聊天。若选择纯手动写作，跳过模型配置。
-3. 在获准使用的服务上同步一句无敏感内容的文字，确认另一栏得到非空译文。远端调用可能计费。若服务不可用，交付可用的编辑功能并说明同步仍待配置。给出实际网址、文稿保存位置、重启命令和[备份办法](#保存备份和交稿)。
+1. Start the production build with the commands below. Reuse your existing address and configuration. In a separate browser profile, test editing, persistence after refresh and export without touching the current manuscript. Open the manuscript menu to create a document or [import Markdown or TXT](#write-and-review-one-paragraph-at-a-time).
+2. Check [model status](http://127.0.0.1:4173/api/status) first. Reuse the user's chosen compatible service. If needed, follow [Connect a model](#connect-a-model) and ask only for the missing URL, model name or key. Enter keys locally and keep them out of chat. Skip this step for manual writing.
+3. With an approved service, sync one sentence containing no sensitive information. Check that the other column receives a nonempty translation. Remote requests may cost money. If the service is unavailable, deliver the working editor and explain that sync still needs configuration. Provide the actual URL, storage location, restart command and [backup instructions](#save-back-up-and-submit).
 
-## 在本机打开
+## Run locally
 
-准备 Git 和 Node.js 22.17+。已有项目从项目目录开始，保留 `.env`。
+You'll need Git and Node.js 22.17+. For an existing project, start in its directory and preserve `.env`.
 
 ```sh
 git clone https://github.com/wind127/parallel-paper.git
@@ -34,69 +34,69 @@ npm run build
 npm start
 ```
 
-打开 [127.0.0.1:4173](http://127.0.0.1:4173)。按 Ctrl+C 停止，下次在原目录运行 `npm start`。文稿保存在当前浏览器中，继续写作请沿用同一地址和端口。从原来的 5173 开发版迁移时，先在旧地址导出完整 JSON 备份，再到新地址导入。
+Open [127.0.0.1:4173](http://127.0.0.1:4173). Press Ctrl+C to stop. Run `npm start` in the same directory next time. Manuscripts live in the current browser, so keep the same address and port. If you're moving from the development build on port 5173, export a full JSON backup at the old address before importing it at the new one.
 
-![内置示例稿的引言，左边选择章节，中英文原段在同一行对照](docs/workspace.png)
+![The sample introduction, with chapter navigation on the left and aligned Chinese and English paragraphs in one row](docs/workspace.png)
 
-下方用内置示例说明核对功能。双语同步会将目标段落的中英文和相关批注发给所选服务。
+The walkthrough below uses the built-in sample. Bilingual sync sends both versions of the selected paragraph and the relevant comments to the service you choose.
 
-## 一次核对两种语言和多个章节
+## Check both languages across chapters
 
-在示例稿「结论」的英文段落末尾加上 `See Figure 3 (24%).`，中文段落末尾加上 `见图 2（42%）。` 点左侧文稿封面，选择「术语与版本核对」→「双语与跨章」。试着点击提示，回到该段核对两处差异。
+In the sample conclusion, append `See Figure 3 (24%).` to the English paragraph and `见图 2（42%）。` to the Chinese paragraph. Click the manuscript cover on the left. Choose **术语与版本核对** (Terminology and version checks) → **双语与跨章** (Bilingual and cross-chapter checks). Click a result to return to the paragraph and inspect both mismatches.
 
-下图的合成稿还放入了不同的引文编号、漏译的否定词，以及跨章节重名的缩写。遇到缩写冲突，可以回看首次定义。
+The synthetic manuscript below also has different citation numbers, a missing negation and an abbreviation with conflicting meanings across chapters. When an abbreviation conflicts, you can jump to its first definition.
 
-![合成稿件中五项待核对的问题，可点选图号或比例定位到原段](docs/alignment.png)
+![Five issues in a synthetic manuscript. Click a figure number or percentage to locate its paragraph.](docs/alignment.png)
 
-核对数值时会保留区间端点的先后和正负号，忽略小数末尾的零。Fig. 3(b) 和图 3b 视为同一子图，图 3a 和图 3b 会提示核对。检查也覆盖方括号文献序号、单侧空段、常见否定词和英文括号缩写。程序只给线索，不改写正文。数值换算、长句中否定范围、非标准引文和缩写全称仍需人工核实。
+Number comparisons preserve signs and the order of range endpoints while ignoring trailing decimal zeros. The checker treats `Fig. 3(b)` and `图 3b` as the same panel, but flags `图 3a` versus `图 3b`. It also checks bracketed reference numbers, empty paragraphs on one side, common negations and English abbreviations in parentheses. It flags possible problems and leaves your text unchanged. Check unit conversions, the scope of a negation in a long sentence, unusual citations and expanded abbreviations yourself.
 
-「导出复查清单」在本地生成文本，含章节和可能有差异的数值或词语，分享前请先检查。
+**导出复查清单** (Export review list) produces a local text file with chapters and potentially mismatched words or values. Review it before sharing.
 
-## 写一段，再核对一段
+## Write and review one paragraph at a time
 
-**导入已有论文。** 打开左侧文稿菜单，选择导入，上传 UTF-8 编码的 Markdown（`.md`）或纯文本（`.txt`），再指定原文语言。导入后每一段都可以单独同步。文件中的空行用来分段。Markdown 的首个一级标题用作文稿名称，其余井号标题生成章节。摘要、引言、方法等常见节名会自动配上对应的双语标题。想从 Word 开始时，可以先将正文另存为 UTF-8 纯文本。
+**Import a draft.** Open the manuscript menu on the left, select Import, upload UTF-8 Markdown (`.md`) or plain text (`.txt`) and choose the source language. Each paragraph can sync independently. Blank lines separate paragraphs. The first level-one Markdown heading becomes the title. Other hash headings create sections. Common headings like Abstract, Introduction and Methods receive matching bilingual titles. To start from Word, save the body as UTF-8 plain text.
 
-**手动编辑。** 在引言的中文栏补充一句研究动机，点段落下方的「同步到英文」，即可对照检查新译文。直接修改英文时可以反向同步到中文。开启自动同步后，停笔约 1.4 秒便会发起请求。若在同步前修改了同一段的两种语言，你可以指定同步方向，也可以点「标记为已对齐」保留自己写的两个版本。
+**Edit either side.** Add a sentence about your motivation in the Chinese introduction. Click **同步到英文** (Sync to English) below it and compare the translation. Edit the English side to sync back to Chinese. With automatic sync enabled, requests start about 1.4 seconds after you pause. If both sides changed before a sync, pick a direction or choose **标记为已对齐** (Mark as aligned) to keep both versions.
 
-**批注修订。** 切换到批注模式，在目标段落点「添加批注」，写下具体意见，例如「把第一句拆成两句，保留对热暴露的定义和引用编号」。点「按批注修订」或按 Ctrl / ⌘ + Enter，AI 会改写该段的中英文。处理期间继续编辑正文会使旧请求失效。
+**Revise from comments.** Switch to comment mode and choose **添加批注** (Add comment) on the paragraph. Try “Split the first sentence in two. Keep the definition of heat exposure and the citation numbers.” Click **按批注修订** (Revise from comments) or press Ctrl / ⌘ + Enter. The model revises both languages. Editing the text while a request is in progress invalidates that request.
 
-**恢复旧稿。** 点击段落左侧编号，打开「修订记录」，可对照当时的两种语言，再恢复到该版本。每段保留最近 30 个快照。
+**Restore an earlier draft.** Click the number to the left of a paragraph and open **修订记录** (Revision history). Compare both languages before restoring a version. Each paragraph retains its latest 30 snapshots.
 
-## 连接模型
+## Connect a model
 
-打开「AI 模型设置」，填写服务的 API 根地址、模型名称和 API 密钥。服务需要支持 OpenAI 兼容的 Chat Completions 接口，模型需要能按提示返回 JSON。填写根地址时保留服务所需的 `/v1` 等前缀，写作台会自行追加 `/chat/completions`。
+Open **AI 模型设置** (AI model settings) and enter the API base URL, model name and API key. The service must support OpenAI-compatible Chat Completions and the model must return JSON on request. Keep required prefixes such as `/v1` in the base URL. The workspace appends `/chat/completions`.
 
-可以使用远程 HTTPS 服务，也可以使用自己电脑上的兼容模型服务。例如本机服务若监听 `http://127.0.0.1:11434/v1`，就在设置中填这个地址和已加载的模型名称。本机服务允许留空密钥。一次同步或批注请求会把目标段落的两种文本以及相应批注发送给所选服务。
+Choose a remote HTTPS endpoint or a compatible service running on your computer. If your local service listens at `http://127.0.0.1:11434/v1`, enter that URL and the name of the loaded model. A local service can use an empty key. Each sync or revision sends both versions of the target paragraph and any associated comments to the selected service.
 
-在界面中填写的连接配置保存在当前 Node 进程内。要在重启后继续使用，在项目根目录的 `.env` 中填写配置并重启。只有文件不存在时才从 `.env.example` 复制。
+Settings entered in the interface last for the current Node process. To keep them across restarts, configure `.env` in the project root and restart. Copy `.env.example` only if `.env` doesn't already exist.
 
-| 变量 | 用途 |
+| Variable | Purpose |
 | --- | --- |
-| `OPENAI_BASE_URL` | 模型服务的 API 根地址 |
-| `OPENAI_MODEL` | 服务端实际提供的模型名称 |
-| `OPENAI_API_KEY` | 远程服务的密钥，本机服务按需填写 |
-| `PORT` | 使用 `npm start` 时的本机端口，默认为 4173 |
+| `OPENAI_BASE_URL` | Base URL of the model API |
+| `OPENAI_MODEL` | Model name as offered by the service |
+| `OPENAI_API_KEY` | Key for a remote service, optional for local services |
+| `PORT` | Local port used by `npm start`, default 4173 |
 
-## 保存、备份和交稿
+## Save, back up and submit
 
-稿件自动保存到当前浏览器的本地存储。请用同一个浏览器和地址继续写作。端口变化、清除站点数据或关闭隐私浏览窗口都会影响本地稿件的可用性。
+The editor saves automatically in the current browser's local storage. Keep using the same browser and address. Changing ports, clearing site data or closing a private window may make local drafts unavailable.
 
-- **继续写或换设备**时，在「导出文稿」中选择「完整备份」。在另一台设备从文稿菜单导入 JSON 备份，即可恢复章节、双语正文、待同步状态和段落修订记录。每个工作区保存一篇当前稿件，新建或导入时会先下载当前稿的 JSON 副本。
-- **交给导师审阅**时，导出英文、中文或双语 Markdown。Markdown 包含正文和章节标题，修订历史保存在 JSON 备份中。
-- **未提交的批注**只保存在本标签页。换设备时，在「导出文稿」中先勾选「完整备份包含批注草稿」，再点「完整备份」。生成的 `.notes.parallel.json` 含明文批注，请勿直接分享。导入后会定位到有批注的章节，不会自动提交给模型。新建、导入或删除章节前下载的副本同样需要主动勾选。
-- 默认 JSON 仍是原版 v1，不含未提交的批注；带批注的 v2 需要本版或更新版本打开。每次导入会创建独立的工作区文稿标识，保留原段落和版本标识。Markdown 始终只含标题和正文。若另一标签页保存时本页仍有批注，请先导出含批注的备份，再刷新核对。
+- **Keep writing or switch devices.** Under **导出文稿** (Export manuscript), choose **完整备份** (Full backup). Import that JSON on the other device to restore chapters, bilingual text, pending sync status and paragraph history. Each workspace holds one current manuscript. Creating or importing a manuscript downloads a JSON copy of the current one first.
+- **Send a draft to your advisor.** Export English, Chinese or bilingual Markdown. Markdown contains the body and section headings. JSON backups retain the revision history.
+- **Unsubmitted comments** live only in the current tab. Before switching devices, select **完整备份包含批注草稿** (Include draft comments) under Export manuscript, then choose Full backup. The resulting `.notes.parallel.json` contains plaintext comments. Keep it private. Importing opens a chapter with comments without submitting anything to a model. You must also opt in to include comments in copies downloaded before creating or importing a manuscript or removing a chapter.
+- Default backups use the original v1 JSON format and omit unsubmitted comments. The v2 format with comments requires this version or a newer one. Each import gets a fresh workspace manuscript ID and retains the paragraph and revision IDs. Markdown always contains just headings and text. If another tab saves while this one has comments, export a backup with comments before refreshing to check.
 
-## 术语与版本核对
+## Terminology and version checks
 
-同一章节里，把一段挪到末尾时，沿途顺次前移的段落不再逐一报为移动。对比保留相对顺序不变的最长序列。遇到多种等价的挪动方式时，展示一种最少移动的解释，无法还原编辑操作的先后。
+Move one paragraph to the end of a chapter and the comparison won't flag every paragraph that shifted forward. It preserves the longest sequence that stayed in order. When several explanations fit, it shows one requiring the fewest moves. The actual editing sequence cannot be reconstructed.
 
-点击左侧文稿封面，在“当前文稿操作”中选择“术语与版本核对”。窄屏先打开论文目录。两项检查都在当前浏览器中完成，不调用模型，也不会改动文稿。
+Click the manuscript cover on the left and select **术语与版本核对** under **当前文稿操作**. On a narrow screen, first open the table of contents. Both checks run entirely in the browser, without a model call or edits to the manuscript.
 
-- **术语一致性**　每行填写一组，例如 `tree canopy = 树冠 | 林冠`。点击“检查全文”，再点结果回到相应章节和段落。最多 100 组，逐段检查中英文是否成对出现。英文忽略大小写，按完整词组匹配，中文按字面查找。未命中不代表没有同义表达，未翻译段落也可能被提示。术语表只在本页内存中保留，刷新或换稿前请另存。
-- **对比旧备份**　选择 10 MiB 以内的完整 JSON 备份，支持 v1 及带批注的 v2。比较文稿标题、章节和段落，按原有编号识别增删、移动和修改。变更处标出首尾相同部分之间的差异范围。旧稿不会被导入，批注和历史记录不参与对比。重新从 Markdown 或纯文本导入会生成新编号，请优先使用同源备份。
-- **段落修订记录**　展开任一历史版本，直接查看旧版与当前文字的差异，点击恢复前可以逐项核对。
+- **Terminology.** Enter one group per line, such as `tree canopy = 树冠 | 林冠`. Click **检查全文** (Check full text), then select a result to jump to a paragraph. Up to 100 groups are checked for paired occurrences. English uses case-insensitive whole phrases and Chinese uses literal matches. The checker may miss synonyms and flag untranslated passages. Terms stay in page memory only. Save them separately before refreshing or changing documents.
+- **Compare an earlier backup.** Choose a full v1 or v2 JSON backup up to 10 MiB. The comparison checks the title, chapters and paragraphs by ID for additions, removals, moves and edits. Highlighting covers the changed span between the common prefix and suffix. The old draft stays outside the workspace. Comments and history are excluded. Reimporting Markdown or plain text generates new IDs, so use backups from the same manuscript.
+- **Paragraph history.** Expand an earlier version to see the changes against the current text before restoring it.
 
-## 构建与测试
+## Build and test
 
 ```sh
 npm test
@@ -104,10 +104,10 @@ npm run build
 npm start
 ```
 
-`npm run build` 会进行 TypeScript 检查并生成前端文件，`npm start` 在本机运行写作台和 AI 接口。构建版默认地址为 [http://127.0.0.1:4173](http://127.0.0.1:4173)。开发版与构建版默认端口不同，可用 JSON 备份在两者之间迁移稿件。
+`npm run build` runs TypeScript checks and generates the frontend. `npm start` serves the workspace and AI endpoints locally at [http://127.0.0.1:4173](http://127.0.0.1:4173) by default. Development and production builds use different default ports. Move manuscripts between them with JSON backups.
 
-自动化测试使用本机模拟模型服务，检查双向同步、请求与响应处理、修订记录和备份格式。实际译文质量取决于所选模型。接入服务后，可以先在示例段落上试一次翻译和批注，再用于自己的论文。
+Automated tests use a local mock model service to cover two-way sync, request and response handling, revision history and backup formats. Translation quality depends on your chosen model. Try a translation and a comment on a sample paragraph before using your own paper.
 
-[离线评测与复跑方法](evals/QUALITY.md)使用合成样例检查双语术语漏译定位。
+The [offline evaluation and replay guide](evals/QUALITY.md) uses synthetic examples to test whether the checker locates missing translations of bilingual terms.
 
-基于 React、TypeScript 和 Node.js 开发，采用 [MIT 许可证](LICENSE)。
+Built with React, TypeScript and Node.js. [MIT license](LICENSE)

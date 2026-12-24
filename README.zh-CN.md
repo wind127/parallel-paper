@@ -2,7 +2,9 @@
 
 **英文写着 24%，中文还是 42%。交稿前，能把藏在两份稿子里的差异挑出来吗？**
 
-[English](README.md) · **[一键部署](#一键部署)** · [查看写作台](docs/workspace.png) · [复现这两处差异](#一次核对两种语言和多个章节) · [备份与导出](#保存备份和交稿)
+[English](README.md) · **简体中文** · **[一键部署](#一键部署)** · [查看写作台](docs/workspace.png) · [复现这两处差异](#一次核对两种语言和多个章节) · [备份与导出](#保存备份和交稿)
+
+![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-React%20%7C%20TypeScript-3265bc?style=flat-square) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml)
 
 写英文论文、用中文和导师改稿时，把两种语言放在同一行。改一段，同步一段。交稿前一次核对全文的数字、图号和引文，点击差异就能回到原段。
 

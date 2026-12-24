@@ -2,7 +2,9 @@
 
 **The English draft says 24%. The Chinese draft still says 42%. Can you catch the mismatch before submission?**
 
-[简体中文](README.zh-CN.md) · **[Set up the workspace](#set-up-the-workspace)** · [Preview](docs/workspace.png) · [Reproduce both mismatches](#check-both-languages-across-chapters) · [Back up and export](#save-back-up-and-submit)
+**English** · [简体中文](README.zh-CN.md) · **[Set up the workspace](#set-up-the-workspace)** · [Preview](docs/workspace.png) · [Reproduce both mismatches](#check-both-languages-across-chapters) · [Back up and export](#save-back-up-and-submit)
+
+![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-React%20%7C%20TypeScript-3265bc?style=flat-square) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml)
 
 Writing a paper in English and revising it with your advisor in Chinese? Keep the two versions side by side, one paragraph per row. Edit a paragraph and sync it in either direction. Before you submit, check numbers, figure references and citations across the manuscript. Click a discrepancy to return to its paragraph.
 

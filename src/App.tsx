@@ -23,8 +23,8 @@ function GrowthRings() {
         else ctx.lineTo(x,y)
       }
       ctx.closePath()
-      ctx.strokeStyle = r % 2 < 1 ? '#bdc9ff' : '#94a9ff'
-      ctx.lineWidth = 1.25
+      ctx.strokeStyle = r % 2 < 1 ? 'rgba(218, 230, 250, 0.34)' : 'rgba(176, 198, 236, 0.22)'
+      ctx.lineWidth = 1.05
       ctx.stroke()
     }
   }, [])

@@ -111,7 +111,7 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
   const fieldProps = { paragraph: p, number, controller: c }
 
   return (
-    <article id={'paragraph-' + p.id} tabIndex={-1} className={'pp-paragraph' + (busy ? ' pp-paragraph-busy' : '')} aria-label={'第 ' + number + ' 段'}>
+    <article id={'paragraph-' + p.id} tabIndex={-1} data-dirty={p.dirty || undefined} className={'pp-paragraph' + (busy ? ' pp-paragraph-busy' : '')} aria-label={'第 ' + number + ' 段'}>
       <div className="pp-pair">
         <div className="pp-row-gutter" ref={menuRef}>
           <button type="button" className={'pp-paragraph-number' + (menu ? ' pp-menu-open' : '')}

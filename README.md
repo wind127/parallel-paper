@@ -1,28 +1,22 @@
 # Parallel Paper · A bilingual writing workspace
 
-**The English draft says 24%. The Chinese draft still says 42%. Can you catch the mismatch before submission?**
-
 **English** · [简体中文](README.zh-CN.md) · **[Set up the workspace](#set-up-the-workspace)** · [Preview](docs/workspace.png) · [Reproduce both mismatches](#check-both-languages-across-chapters) · [Back up and export](#save-back-up-and-submit)
 
-![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-React%20%7C%20TypeScript-3265bc?style=flat-square) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml)
+**Figure 3 says 24% in English. The Chinese draft still says Figure 2 and 42%.**
 
-Writing a paper in English and revising it with your advisor in Chinese? Keep the two versions side by side, one paragraph per row. Edit a paragraph and sync it in either direction. Before you submit, check numbers, figure references and citations across the manuscript. Click a discrepancy to return to its paragraph.
+Writing in English and revising with your advisor in Chinese? Align both drafts paragraph by paragraph, check figures, numbers and citations across chapters, and jump straight to each mismatch.
 
 [![The conclusion says Figure 3 and 24% in English, but Figure 2 and 42% in Chinese. Open the comparison panel.](docs/two-drafts.svg)](docs/alignment.png)
 
+**[Try this mismatch offline](#check-both-languages-across-chapters)** with the sample manuscript. Manual editing, checks, backup and export work without a key. Two-way translation and comment-based revision use a model and may incur charges.
+
 ## Set up the workspace
 
-Give this prompt to an AI assistant with access to your local terminal. Manual writing, manuscript checks, backup and export work offline. Bilingual sync and revisions based on comments require a model.
+Paste this prompt into a coding assistant with local terminal access.
 
 ```text
-Follow “Personal setup” in the README at https://github.com/wind127/parallel-paper. Install the workspace and verify saving and bilingual sync. Prompt me to fill in missing settings locally.
+Run https://github.com/wind127/parallel-paper locally, verify saving with the sample and give me the URL.
 ```
-
-### Personal setup
-
-1. Start the production build with the commands below. Reuse your existing address and configuration. In a separate browser profile, test editing, persistence after refresh and export without touching the current manuscript. Open the manuscript menu to create a document or [import Markdown or TXT](#write-and-review-one-paragraph-at-a-time).
-2. Check [model status](http://127.0.0.1:4173/api/status) first. Reuse the user's chosen compatible service. If needed, follow [Connect a model](#connect-a-model) and ask only for the missing URL, model name or key. Enter keys locally and keep them out of chat. Skip this step for manual writing.
-3. With an approved service, sync one sentence containing no sensitive information. Check that the other column receives a nonempty translation. Remote requests may cost money. If the service is unavailable, deliver the working editor and explain that sync still needs configuration. Provide the actual URL, storage location, restart command and [backup instructions](#save-back-up-and-submit).
 
 ## Run locally
 
@@ -38,9 +32,17 @@ npm start
 
 Open [127.0.0.1:4173](http://127.0.0.1:4173). Press Ctrl+C to stop. Run `npm start` in the same directory next time. Manuscripts live in the current browser, so keep the same address and port. If you're moving from the development build on port 5173, export a full JSON backup at the old address before importing it at the new one.
 
+**Verify with the sample.** In a separate browser profile, edit a sample paragraph, refresh and confirm the change survives. Export a backup. [Check both languages](#check-both-languages-across-chapters) before connecting a model.
+
 ![The sample introduction, with chapter navigation on the left and aligned Chinese and English paragraphs in one row](docs/workspace.png)
 
 The walkthrough below uses the built-in sample. Bilingual sync sends both versions of the selected paragraph and the relevant comments to the service you choose.
+
+### Personal setup
+
+1. Preserve the current manuscript, address and configuration. Use the manuscript menu to create a document or [import Markdown or TXT](#write-and-review-one-paragraph-at-a-time).
+2. Check [model status](http://127.0.0.1:4173/api/status) first. Reuse the user's chosen compatible service. If needed, follow [Connect a model](#connect-a-model) and ask only for the missing URL, model name or key. Enter keys locally and keep them out of chat. Skip this step for manual writing.
+3. With an approved service, sync one sentence containing no sensitive information. Check that the other column receives a nonempty translation. Remote requests may cost money. If the service is unavailable, deliver the working editor and explain that sync still needs configuration. Provide the actual URL, storage location, restart command and [backup instructions](#save-back-up-and-submit).
 
 ## Check both languages across chapters
 
@@ -113,3 +115,7 @@ Automated tests use a local mock model service to cover two-way sync, request an
 The [offline evaluation and replay guide](evals/QUALITY.md) uses synthetic examples to test whether the checker locates missing translations of bilingual terms.
 
 Built with React, TypeScript and Node.js. [MIT license](LICENSE)
+
+---
+
+![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-React%20%7C%20TypeScript-3265bc?style=flat-square) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml)

@@ -1,28 +1,22 @@
 # Parallel Paper · 双语论文写作台
 
-**英文写着 24%，中文还是 42%。交稿前，能把藏在两份稿子里的差异挑出来吗？**
-
 [English](README.md) · **简体中文** · **[一键部署](#一键部署)** · [查看写作台](docs/workspace.png) · [复现这两处差异](#一次核对两种语言和多个章节) · [备份与导出](#保存备份和交稿)
 
-![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-React%20%7C%20TypeScript-3265bc?style=flat-square) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml)
+**英文稿写 Figure 3、24%，中文稿还停在图 2、42%。**
 
-写英文论文、用中文和导师改稿时，把两种语言放在同一行。改一段，同步一段。交稿前一次核对全文的数字、图号和引文，点击差异就能回到原段。
+用英文写论文、用中文和导师改稿时，把两份稿子逐段排在一起。交稿前一次核对各章的数字、图号和引文，点击差异就能回到原段。
 
 [![同一段结论，英文稿的 Figure 3 和 24% 对应中文稿的图 2 和 42%。点击查看核对窗口。](docs/two-drafts.svg)](docs/alignment.png)
 
+**[用内置示例复现这两处差异](#一次核对两种语言和多个章节)**。手动写作、核对、备份和导出都可离线使用，无需密钥。双向翻译和按批注改写需要模型，远程调用可能计费。
+
 ## 一键部署
 
-把这句话发给能操作本机终端的 AI 助手。手动写作、全文核对、备份和导出可离线使用。双语同步与批注改写需要模型。
+把下面这一句发给能操作本机终端的 AI 助手。
 
 ```text
-按 https://github.com/wind127/parallel-paper 的 README.zh-CN.md「正式部署」装好写作台，验证保存与双语同步，缺配置再提示我本机补齐。
+在本机运行 https://github.com/wind127/parallel-paper，用示例稿验证保存并给我访问地址。
 ```
-
-### 正式部署
-
-1. 按下方命令启动构建版。复用原地址和配置。用独立浏览器配置验证输入、刷新后保留和导出，勿覆盖用户当前文稿。打开文稿菜单即可新建，或[导入自己的 Markdown / TXT](#写一段再核对一段)。
-2. 先检查 [模型状态](http://127.0.0.1:4173/api/status)。复用用户已选择的兼容服务，未配置时按[连接模型](#连接模型)只提示补缺少的地址、模型名或密钥。密钥在本机填写，不要贴进聊天。若选择纯手动写作，跳过模型配置。
-3. 在获准使用的服务上同步一句无敏感内容的文字，确认另一栏得到非空译文。远端调用可能计费。若服务不可用，交付可用的编辑功能并说明同步仍待配置。给出实际网址、文稿保存位置、重启命令和[备份办法](#保存备份和交稿)。
 
 ## 在本机打开
 
@@ -38,9 +32,17 @@ npm start
 
 打开 [127.0.0.1:4173](http://127.0.0.1:4173)。按 Ctrl+C 停止，下次在原目录运行 `npm start`。文稿保存在当前浏览器中，继续写作请沿用同一地址和端口。从原来的 5173 开发版迁移时，先在旧地址导出完整 JSON 备份，再到新地址导入。
 
+**用示例稿验收。** 在独立浏览器配置里改一段示例文字，刷新后确认改动还在，再导出备份。先试[双语核对](#一次核对两种语言和多个章节)，需要翻译时再连模型。
+
 ![内置示例稿的引言，左边选择章节，中英文原段在同一行对照](docs/workspace.png)
 
 下方用内置示例说明核对功能。双语同步会将目标段落的中英文和相关批注发给所选服务。
+
+### 正式部署
+
+1. 保留原有文稿、网址和配置。打开文稿菜单即可新建或[导入 Markdown / TXT](#写一段再核对一段)。
+2. 先检查 [模型状态](http://127.0.0.1:4173/api/status)。复用用户已选择的兼容服务，未配置时按[连接模型](#连接模型)只提示补缺少的地址、模型名或密钥。密钥在本机填写，不要贴进聊天。若选择纯手动写作，跳过模型配置。
+3. 在获准使用的服务上同步一句无敏感内容的文字，确认另一栏得到非空译文。远端调用可能计费。若服务不可用，交付可用的编辑功能并说明同步仍待配置。给出实际网址、文稿保存位置、重启命令和[备份办法](#保存备份和交稿)。
 
 ## 一次核对两种语言和多个章节
 
@@ -113,3 +115,7 @@ npm start
 [离线评测与复跑方法](evals/QUALITY.md)使用合成样例检查双语术语漏译定位。
 
 基于 React、TypeScript 和 Node.js 开发，采用 [MIT 许可证](LICENSE)。
+
+---
+
+![privacy](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square) ![stack](https://img.shields.io/badge/stack-React%20%7C%20TypeScript-3265bc?style=flat-square) [![license](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![CI](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml/badge.svg)](https://github.com/wind127/parallel-paper/actions/workflows/ci.yml)

@@ -10,7 +10,7 @@ export type Change = {
   target?: Location
 }
 
-const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()
+const normalize = (text: string) => text.normalize('NFKC').replace(/[\u00ad\u200b\ufeff]/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
 type Label = (zh:string, en:string) => string
 const chinese:Label = zh => zh
 const title = (section: Section, t:Label) => section.titleZh || section.titleEn || t('无标题章节','Untitled section')

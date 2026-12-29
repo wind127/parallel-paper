@@ -81,3 +81,16 @@ test('order changes are separate from text and Unicode highlights keep whole cod
   assert.deepEqual(changedSpan('甲🌳乙','甲🌴乙'),{prefix:'甲',before:'🌳',after:'🌴',suffix:'乙'})
   assert.deepEqual(changedSpan('test','test ok'),{prefix:'test',before:'',after:' ok',suffix:''})
 })
+
+test('invisible breaks copied from a PDF do not hide glossary mismatches', () => {
+  const doc = exampleDocument()
+  doc.sections = [{id:'s', titleZh:'检查', paragraphs:[
+    {id:'a',en:'A micro\u00adscope',zh:'待译'},
+    {id:'b',en:'A micro\u200bscope',zh:'显\ufeff微镜'},
+    {id:'c',en:'microscope',zh:'显\u200b微镜'},
+  ]}]
+  const result = checkTerms(doc, 'microscope = 显微镜')
+  assert.equal(result.hits, 3)
+  assert.deepEqual(result.issues.map(row => row.target.paragraphId), ['a'])
+  assert.equal(doc.sections[0].paragraphs[0].en, 'A micro\u00adscope')
+})

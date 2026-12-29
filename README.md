@@ -62,7 +62,7 @@ Append this sentence to the Chinese paragraph in the same row.
 见图 2（42%）。
 ```
 
-Click the manuscript cover on the left. Choose **Manuscript checks** (术语与版本核对) → **Alignment** (双语与跨章). Find `EN Figure 3 / ZH Figure 2` and `EN 24% / ZH 42%` among the results. You may also see other warnings. Click a result to return to the paragraph. Refresh and confirm both sentences are still there.
+Click the manuscript cover on the left. Choose **Manuscript checks** (术语与版本核对) → **Alignment** (双语与跨章). Find `EN Figure 3 / ZH Figure 2` and `EN 24% / ZH 42%` among the results. The sample also flags differences in negation. For example, “varies” and “并不均等” express a similar idea, but only the Chinese phrase contains a negative marker. Review such flags in context before editing. Click a result to return to the paragraph. Refresh and confirm both sentences are still there.
 
 The synthetic manuscript below also has different citation numbers, a missing negation and an abbreviation with conflicting meanings across chapters. When an abbreviation conflicts, you can jump to its first definition.
 

@@ -11,7 +11,9 @@ export type Change = {
 }
 
 const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()
-const title = (section: Section) => section.titleZh || section.titleEn || '无标题章节'
+type Label = (zh:string, en:string) => string
+const chinese:Label = zh => zh
+const title = (section: Section, t:Label) => section.titleZh || section.titleEn || t('无标题章节','Untitled section')
 // Read a full Unicode code point on either side, including non-BMP letters.
 const wordBefore = /[\p{L}\p{M}\p{N}_]$/u
 const wordAfter = /^[\p{L}\p{M}\p{N}_]/u
@@ -27,7 +29,7 @@ function matches(text: string, term: string) {
   return false
 }
 
-export function checkTerms(doc: Manuscript, input: string) {
+export function checkTerms(doc: Manuscript, input: string, t:Label = chinese) {
   const glossary = new Map<string, string[]>()
   for (const [index, line] of input.split(/\r?\n/).entries()) {
     if (!line.trim()) continue
@@ -36,16 +38,16 @@ export function checkTerms(doc: Manuscript, input: string) {
     const options = [...new Set((fields[1] ?? '').split('|').map(normalize))]
     if (fields.length !== 2 || !term || term.length > 120 || options.length > 8 ||
         options.some(value => !value || value.length > 120)) {
-      throw new Error('第 ' + (index + 1) + ' 行格式有误。请填写 英文 = 中文，可用 | 分隔可接受的译法。')
+      throw new Error(t('第 ' + (index + 1) + ' 行格式有误。请填写 英文 = 中文，可用 | 分隔可接受的译法。', 'Line ' + (index + 1) + ' must use English = Chinese. Separate alternatives with |.'))
     }
     const known = glossary.get(term)
     if (known && (known.length !== options.length || options.some(value => !known.includes(value)))) {
-      throw new Error('第 ' + (index + 1) + ' 行重复定义了同一英文术语，请合并译法。')
+      throw new Error(t('第 ' + (index + 1) + ' 行重复定义了同一英文术语，请合并译法。', 'Duplicate English term on line ' + (index + 1) + '. Combine the translations.'))
     }
     glossary.set(term, options)
   }
-  if (glossary.size > 100) throw new Error('一次最多检查 100 条术语。')
-  if (!glossary.size) throw new Error('请先输入一组双语术语。')
+  if (glossary.size > 100) throw new Error(t('一次最多检查 100 条术语。','Use at most 100 terms per check.'))
+  if (!glossary.size) throw new Error(t('请先输入一组双语术语。','Enter a bilingual term first.'))
   const issues: { label: string; term: string; missing: string; target: Location }[] = []
   let hits = 0
   for (const section of doc.sections) {
@@ -58,9 +60,9 @@ export function checkTerms(doc: Manuscript, input: string) {
         if (inEnglish || inChinese) hits++
         if (inEnglish === inChinese) continue
         issues.push({
-          label: title(section) + ' · 第 ' + (index + 1) + ' 段',
+          label: title(section,t) + t(' · 第 ' + (index + 1) + ' 段', ' · Paragraph ' + (index + 1)),
           term: term + ' = ' + options.join(' / '),
-          missing: inEnglish ? '中文未找到约定译法' : '英文未找到对应术语',
+          missing: inEnglish ? t('中文未找到约定译法','Expected Chinese translation missing') : t('英文未找到对应术语','English term missing'),
           target: { sectionId: section.id, paragraphId: paragraph.id },
         })
       }
@@ -81,9 +83,9 @@ const magnitude = /[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?(?:\s*%)?/.source
 // The sign in a negative endpoint belongs to the number, not the separator.
 const quantity = new RegExp('(' + magnitude + ')(?:\\s*(?:[-–—~至到]|\\bto\\b)\\s*(' + magnitude + '))?', 'g')
 
-function decimal(token: string) {
+function decimal(numericText: string) {
   // Avoid rounding long decimals through Number.
-  return token.replace(/\s/g, '').replace(/^([+-]?)\./, (_, sign) => sign + '0.')
+  return numericText.replace(/\s/g, '').replace(/^([+-]?)\./, (_, sign) => sign + '0.')
     .replace(/\.\d+/, part => {
       let end = part.length
       while (part[end - 1] === '0') end--
@@ -115,20 +117,23 @@ function signals(value: string) {
   }
 }
 
-export function checkAlignment(doc: Manuscript): AlignmentRisk[] {
+export function checkAlignment(doc: Manuscript, t:Label = chinese): AlignmentRisk[] {
   const issues: AlignmentRisk[] = []
   const definitions = new Map<string, { section: string; phrase: string; where: Location; label: string }>()
   for (const section of doc.sections) {
     section.paragraphs.forEach(({ id, en, zh }, index) => {
-      const label = title(section) + ' · 第 ' + (index + 1) + ' 段'
+      const label = title(section,t) + t(' · 第 ' + (index + 1) + ' 段', ' · Paragraph ' + (index + 1))
       const target = { sectionId: section.id, paragraphId: id }
       const left = signals(en), right = signals(zh)
       if (Boolean(en.trim()) !== Boolean(zh.trim())) {
-        issues.push({ kind: 'missing', label, target, detail: en.trim() ? '中文段落为空' : '英文段落为空' })
+        issues.push({ kind: 'missing', label, target, detail: en.trim() ? t('中文段落为空','Chinese paragraph empty') : t('英文段落为空','English paragraph empty') })
       } else {
         for (const kind of ['number', 'reference', 'citation', 'polarity'] as const) {
           const a = left[kind].join('、'), b = right[kind].join('、')
-          if (a !== b) issues.push({ kind, label, target, detail: '英 ' + (a || '未找到') + '　/　中 ' + (b || '未找到') })
+          if (a !== b) {
+            const describe = (value:string) => t(value || '未找到', value.replace(/图/g,'Figure ').replace(/表/g,'Table ').replace(/否定/g,'negation') || 'not found')
+            issues.push({ kind, label, target, detail: t('英 ', 'EN ') + describe(a) + t('　/　中 ', ' / ZH ') + describe(b) })
+          }
         }
       }
       // Only compare explicit English definitions in different sections.
@@ -144,7 +149,7 @@ export function checkAlignment(doc: Manuscript): AlignmentRisk[] {
         if (!first) definitions.set(term, { section: section.id, phrase, where: target, label })
         else if (first.section !== section.id && normalize(first.phrase) !== normalize(phrase)) {
           issues.push({ kind: 'definition', target, label, previous: first.where,
-            detail: term + ' · ' + first.label + ' 的 ' + first.phrase + ' / 本段的 ' + phrase })
+            detail: term + ' · ' + first.label + t(' 的 ', ' — ') + first.phrase + t(' / 本段的 ', ' / here — ') + phrase })
         }
       }
     })
@@ -152,13 +157,13 @@ export function checkAlignment(doc: Manuscript): AlignmentRisk[] {
   return issues
 }
 
-function entries(doc: Manuscript) {
+function entries(doc: Manuscript, t:Label) {
   const rows = new Map<string, { label: string; text: TextPair; target: Location }>()
   for (const section of doc.sections) {
-    rows.set(section.id, { label: title(section) + ' · 章名', text: { en: section.titleEn, zh: section.titleZh },
+    rows.set(section.id, { label: title(section,t) + t(' · 章名',' · Section title'), text: { en: section.titleEn, zh: section.titleZh },
       target: { sectionId: section.id } })
     section.paragraphs.forEach((paragraph, index) => {
-      rows.set(paragraph.id, { label: title(section) + ' · 第 ' + (index + 1) + ' 段',
+      rows.set(paragraph.id, { label: title(section,t) + t(' · 第 ' + (index + 1) + ' 段', ' · Paragraph ' + (index + 1)),
         text: { en: paragraph.en, zh: paragraph.zh }, target: { sectionId: section.id, paragraphId: paragraph.id } })
     })
   }
@@ -199,12 +204,12 @@ function stationaryIds(previous: ReturnType<typeof entries>, current: ReturnType
   return stationary
 }
 
-export function compareDocuments(previous: Manuscript, current: Manuscript) {
-  const oldRows = entries(previous)
-  const newRows = entries(current)
+export function compareDocuments(previous: Manuscript, current: Manuscript, t:Label = chinese) {
+  const oldRows = entries(previous,t)
+  const newRows = entries(current,t)
   const changes: Change[] = []
   if (previous.title !== current.title) changes.push({
-    label: '文稿标题', kind: '修改', before: { en: '', zh: previous.title }, after: { en: '', zh: current.title },
+    label: t('文稿标题','Manuscript title'), kind: '修改', before: { en: '', zh: previous.title }, after: { en: '', zh: current.title },
   })
   const stationary = stationaryIds(oldRows, newRows)
   let matched = 0

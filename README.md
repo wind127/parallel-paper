@@ -46,7 +46,9 @@ The walkthrough below uses the built-in sample. Bilingual sync sends both versio
 
 ## Check both languages across chapters
 
-In the sample conclusion, append `See Figure 3 (24%).` to the English paragraph and `见图 2（42%）。` to the Chinese paragraph. Click the manuscript cover on the left. Choose **术语与版本核对** (Terminology and version checks) → **双语与跨章** (Bilingual and cross-chapter checks). Click a result to return to the paragraph and inspect both mismatches.
+Choose **EN** in the toolbar to switch the main controls, manuscript checks, exports and AI settings to English. **中文** switches back. The choice is saved in this browser when storage is available. It leaves the manuscript, notes and export language unchanged. Some editing messages and server errors are still in Chinese.
+
+In the sample conclusion, append `See Figure 3 (24%).` to the English paragraph and `见图 2（42%）。` to the Chinese paragraph. Click the manuscript cover on the left. Choose **Manuscript checks** (术语与版本核对) → **Alignment** (双语与跨章). Click a result to return to the paragraph and inspect both mismatches.
 
 The synthetic manuscript below also has different citation numbers, a missing negation and an abbreviation with conflicting meanings across chapters. When an abbreviation conflicts, you can jump to its first definition.
 

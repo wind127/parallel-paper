@@ -1,3 +1,4 @@
+import { useLabels } from "./interfaceLanguage"
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight, ArrowRightLeft, Check, ChevronDown, Ellipsis, History,
@@ -46,6 +47,7 @@ function WritingField({ paragraph, language, number, controller }: ParagraphProp
 }
 
 function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }: ParagraphProps) {
+  const t = useLabels()
   const [menu, setMenu] = useState(false)
   const [history, setHistory] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -120,8 +122,8 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
             <span>{pad(number)}</span><Ellipsis size={15} />
           </button>
           {menu && <div className="pp-row-menu">
-            <button onClick={() => { setMenu(false); setHistory(true) }}><History size={15} />修订记录</button>
-            <button onClick={() => { setMenu(false); setConfirmDelete(true) }}><Trash2 size={15} />删除段落</button>
+            <button onClick={() => { setMenu(false); setHistory(true) }}><History size={15} />{t("修订记录", "History")}</button>
+            <button onClick={() => { setMenu(false); setConfirmDelete(true) }}><Trash2 size={15} />{t("删除段落", "Delete paragraph")}</button>
           </div>}
         </div>
         <WritingField {...fieldProps} language="en" />
@@ -130,27 +132,27 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
 
       {(p.dirty || busy || (review && !editingNote) || completion) && (
         <div className="pp-row-tools" aria-live="polite">
-          {busy ? <span className="pp-pending"><LoaderCircle size={13} className="pp-spin" />AI 正在处理…</span>
+          {busy ? <span className="pp-pending"><LoaderCircle size={13} className="pp-spin" />{t("AI 正在处理…", "Working…")}</span>
             : p.dirty === 'both' ? <>
-              <span>两侧都有修改</span>
-              <button aria-label="用英文更新中文" disabled={!p.en.trim()} onClick={() => void synchronize('en')}>英文 <ArrowRight size={12} /> 中文</button>
-              <button aria-label="用中文更新英文" disabled={!p.zh.trim()} onClick={() => void synchronize('zh')}>中文 <ArrowRight size={12} /> 英文</button>
+              <span>{t("两侧都有修改", "Both sides changed")}</span>
+              <button aria-label={t("用英文更新中文", "Update Chinese from English")} disabled={!p.en.trim()} onClick={() => void synchronize('en')}>{t("英文", "English")} <ArrowRight size={12} /> {t("中文", "Chinese")}</button>
+              <button aria-label={t("用中文更新英文", "Update English from Chinese")} disabled={!p.zh.trim()} onClick={() => void synchronize('zh')}>{t("中文", "Chinese")} <ArrowRight size={12} /> {t("英文", "English")}</button>
               {p.en.trim() && p.zh.trim() && <button onClick={() => { c.markAligned(p.id); setCompletion('已人工对齐') }}>
-                <Check size={13} />标记为已对齐</button>}
+                <Check size={13} />{t("标记为已对齐", "Mark as aligned")}</button>}
             </> : dirtySide && syncSource ? <>
-              <span className="pp-pending-mark" /> <span>{langName[dirtySide]}已修改</span>
+              <span className="pp-pending-mark" /> <span>{langName[dirtySide]}{t("已修改", "edited")}</span>
               <button onClick={() => void synchronize(syncSource)}><ArrowRightLeft size={13} />
                 {dirtySide === syncSource ? '同步到' + langName[opposite[syncSource]] : '从' + langName[syncSource] + '重新翻译'}</button>
             </> : completion && <span className="pp-done"><Check size={14} />{completion}
-              <button onClick={() => setHistory(true)}>查看记录</button></span>}
+              <button onClick={() => setHistory(true)}>{t("查看记录", "View history")}</button></span>}
           {review && !editingNote && !busy && <button className="pp-note-trigger" onClick={openNote}>
-            <MessageSquarePlus size={14} />{note.trim() ? '继续批注' : '添加批注'}</button>}
+            <MessageSquarePlus size={14} />{note.trim() ? t("继续批注", "Continue note") : t("添加批注", "Add note")}</button>}
         </div>
       )}
 
       {activity?.error && <div className="pp-error" role="alert">
         <span>{activity.error}</span>
-        {onConfigureAI && <button onClick={onConfigureAI}>AI 设置</button>}
+        {onConfigureAI && <button onClick={onConfigureAI}>{t("AI 设置", "AI settings")}</button>}
       </div>}
 
       {review && editingNote && <div className="pp-note">
@@ -168,22 +170,22 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
             }} />
         </label>
         <div className="pp-note-actions">
-          {p.dirty === 'both' && <label className="pp-source-choice">参考原文
+          {p.dirty === 'both' && <label className="pp-source-choice">{t("参考原文", "Source")}
             <select value={source} onChange={e => setPreferredSource(e.target.value as Language)}>
-              <option value="en" disabled={!p.en.trim()}>英文</option><option value="zh" disabled={!p.zh.trim()}>中文</option>
+              <option value="en" disabled={!p.en.trim()}>{t("英文", "English")}</option><option value="zh" disabled={!p.zh.trim()}>{t("中文", "Chinese")}</option>
             </select>
           </label>}
-          <button disabled={busy} onClick={() => setEditingNote(false)}>收起</button>
+          <button disabled={busy} onClick={() => setEditingNote(false)}>{t("收起", "Hide")}</button>
           <button className="pp-primary" onClick={() => void applyNote()} disabled={!canRevise}>
-            <Sparkles size={14} />按批注修订</button>
+            <Sparkles size={14} />{t("按批注修订", "Revise with AI")}</button>
         </div>
       </div>}
 
       {history && <div className="pp-history">
         <div className="pp-panel-heading"><History size={15} />第 {number} 段修订记录
-          <button title="关闭修订记录" aria-label="关闭修订记录" onClick={() => setHistory(false)}><X size={14} /></button>
+          <button title={t("关闭修订记录", "Close history")} aria-label={t("关闭修订记录", "Close history")} onClick={() => setHistory(false)}><X size={14} /></button>
         </div>
-        {!p.history.length && <p>本段暂无可恢复的版本。</p>}
+        {!p.history.length && <p>{t("本段暂无可恢复的版本。", "No previous versions yet.")}</p>}
         {p.history.map(revision => <details key={revision.id}>
           <summary><ChevronDown size={14} /><span>{revision.label}</span>
             <time dateTime={new Date(revision.at).toISOString()}>{new Date(revision.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
@@ -208,6 +210,7 @@ function ParagraphEditor({ controller: c, paragraph: p, number, onConfigureAI }:
 }
 
 export default function Editor({ controller: c, onConfigureAI }: EditorProps) {
+  const t = useLabels()
   const paperRef = useRef<HTMLDivElement>(null)
   const index = c.doc.sections.findIndex(section => section.id === c.section.id) + 1
   function newParagraph() {
@@ -228,14 +231,14 @@ export default function Editor({ controller: c, onConfigureAI }: EditorProps) {
         <div className="pp-language-bar">
           <div><span className="pp-language-mark" aria-hidden="true">En</span>English</div>
           <Link2 className="pp-language-link" size={15} aria-hidden="true" />
-          <div><span className="pp-language-mark pp-zh-mark" aria-hidden="true">中</span>中文</div>
+          <div><span className="pp-language-mark pp-zh-mark" aria-hidden="true">中</span>{t("中文", "Chinese")}</div>
         </div>
         <div className="pp-paragraph-list">
           {c.section.paragraphs.map((paragraph, i) => <ParagraphEditor key={paragraph.id}
             controller={c} paragraph={paragraph} number={i + 1} onConfigureAI={onConfigureAI} />)}
         </div>
         <div className="pp-paper-end">
-          <button className="pp-add" onClick={newParagraph}><Plus size={16} />添加段落</button>
+          <button className="pp-add" onClick={newParagraph}><Plus size={16} />{t("添加段落", "Add paragraph")}</button>
         </div>
       </section>
     </div>

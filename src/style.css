@@ -1271,8 +1271,9 @@ button:disabled { opacity: 0.52; cursor: not-allowed; }
   .check-toolbar { flex-direction: column; align-items: stretch; }
 }
 
-@media (max-width: 380px) {
-  .brand span { font-size: 17px; }
+@media (max-width: 430px) {
+  .brand span { display: none; }
+  .top-actions .button { padding-inline: 8px; }
   .top-actions { gap: 4px; }
   .top-right { padding-right: 8px; }
   .focus-button { padding-inline: 5px; }

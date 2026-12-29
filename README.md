@@ -8,17 +8,19 @@ Writing in English and revising with your advisor in Chinese? Align both drafts 
 
 [![The conclusion says Figure 3 and 24% in English, but Figure 2 and 42% in Chinese. Open the comparison panel.](docs/two-drafts.svg)](docs/alignment.png)
 
-**[Try this mismatch offline](#check-both-languages-across-chapters)** with the sample manuscript. Manual editing, checks, backup and export work without a key. Two-way translation and comment-based revision use a model and may incur charges.
+**[Reproduce both mismatches](#check-both-languages-across-chapters)** by adding two short sentences to the sample conclusion. The original sample doesn't contain these errors. Manual editing, checks, backup and export work offline without a key. Two-way translation and comment-based revision use a model and may incur charges.
 
-## Set up the workspace
+<a id="set-up-the-workspace"></a>
+
+## Quick start
 
 Paste this prompt into a coding assistant with local terminal access.
 
 ```text
-Run https://github.com/wind127/parallel-paper locally, verify saving with the sample and give me the URL.
+Run https://github.com/wind127/parallel-paper locally in a separate browser profile, add the two sample sentences without calling a model, verify both mismatches and persistence after a refresh, then return the URL.
 ```
 
-## Run locally
+### Run locally
 
 You'll need Git and Node.js 22.17+. For an existing project, start in its directory and preserve `.env`.
 
@@ -48,7 +50,19 @@ The walkthrough below uses the built-in sample. Bilingual sync sends both versio
 
 Choose **EN** in the toolbar to switch the main controls, manuscript checks, exports and AI settings to English. **中文** switches back. The choice is saved in this browser when storage is available. It leaves the manuscript, notes and export language unchanged. Some editing messages and server errors are still in Chinese.
 
-In the sample conclusion, append `See Figure 3 (24%).` to the English paragraph and `见图 2（42%）。` to the Chinese paragraph. Click the manuscript cover on the left. Choose **Manuscript checks** (术语与版本核对) → **Alignment** (双语与跨章). Click a result to return to the paragraph and inspect both mismatches.
+Open **Conclusion** in the sample manuscript. Append this sentence to the English paragraph.
+
+```text
+See Figure 3 (24%).
+```
+
+Append this sentence to the Chinese paragraph in the same row.
+
+```text
+见图 2（42%）。
+```
+
+Click the manuscript cover on the left. Choose **Manuscript checks** (术语与版本核对) → **Alignment** (双语与跨章). Find `EN Figure 3 / ZH Figure 2` and `EN 24% / ZH 42%` among the results. You may also see other warnings. Click a result to return to the paragraph. Refresh and confirm both sentences are still there.
 
 The synthetic manuscript below also has different citation numbers, a missing negation and an abbreviation with conflicting meanings across chapters. When an abbreviation conflicts, you can jump to its first definition.
 

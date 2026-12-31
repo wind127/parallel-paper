@@ -96,7 +96,12 @@ export default function App() {
         <div className={'saved' + (c.saveError ? ' warning' : '')}><i className="dot ready"/>{c.saveError ? t("本地保存异常", "Save failed") : c.saving ? t("正在保存", "Saving") : t("已保存到本机", "Saved locally")}</div>
       </div>
       {c.saveError && <div role="alert" className="save-error">{c.saveError}<button onClick={() => open('export')}>{t("导出备份", "Back up")}</button></div>}
-      {c.noteSaveError && <div role="alert" className="save-error">{t("批注仅在内存中，请勾选「包含批注草稿」导出备份。", "Notes are in memory only. Include drafts when exporting a backup.")}<button onClick={() => open('export')}>{t("导出备份", "Back up")}</button></div>}
+      {c.noteSaveError && <div role="alert" className="save-error">
+        {c.notes.size > 0
+          ? t("批注仅在内存中，请勾选「包含批注草稿」导出备份。", "Notes are in memory only. Include drafts when exporting a backup.")
+          : t("无法保存批注清除操作，刷新后旧批注可能重新出现。", "Could not save the removal of draft notes. They may reappear after reload.")}
+        <button onClick={() => open('export')}>{t("导出备份", "Back up")}</button>
+      </div>}
       <div className="writing-tools"><div className="modes" role="group" aria-label={t("写作模式", "Editing mode")}>
         <button aria-pressed={c.mode === 'manual'} onClick={() => c.setMode('manual')}><Pencil size={15}/>{t("手动编辑", "Edit")}</button>
         <button aria-pressed={c.mode === 'review'} onClick={() => c.setMode('review')}><MessageSquareText size={16}/>{t("AI 批注", "AI notes")}</button>

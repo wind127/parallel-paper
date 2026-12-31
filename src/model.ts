@@ -131,6 +131,16 @@ const timestamp = (v: unknown) => typeof v === 'number' && Number.isFinite(new D
 const validPassage = (v: JsonObject) => typeof v.en === 'string' && typeof v.zh === 'string' &&
   (v.dirty === null || v.dirty === 'en' || v.dirty === 'zh' || v.dirty === 'both')
 
+/** Blob.text() silently replaces undecodable bytes, even inside valid JSON strings. */
+export async function readManuscriptText(file: Blob, invalid = '文件不是有效的 UTF-8 文本，当前稿件已保留。') {
+  const bytes = await file.arrayBuffer()
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    throw new Error(invalid)
+  }
+}
+
 /** Validate the entire backup before replacing any part of the current document. */
 export function parseBackup(raw: string): Manuscript {
   let doc: unknown

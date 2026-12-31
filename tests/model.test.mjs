@@ -2,8 +2,21 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   exampleDocument, getParagraph, importProse, markdown, markEdited, paragraph,
-  parseBackup, readBackupFile, replaceParagraph, serializeBackup, withSnapshot,
+  parseBackup, readBackupFile, readManuscriptText, replaceParagraph, serializeBackup, withSnapshot,
 } from '../src/model.ts'
+
+test('strict UTF-8 imports preserve BOM-prefixed drafts and reject damaged strings', async () => {
+  const doc = exampleDocument()
+  const raw = serializeBackup(doc)
+  const valid = new Blob(['\uFEFF', raw])
+  assert.deepEqual(readBackupFile(await readManuscriptText(valid)).doc, doc)
+  assert.equal(await readManuscriptText(new Blob(['文稿🌲\n\uFFFD'])), '文稿🌲\n\uFFFD')
+  const invalid = Uint8Array.of(0xc3, 0x28)
+  await assert.rejects(readManuscriptText(new Blob([invalid])), /UTF-8/)
+  const damaged = new Blob(['{"title":"', invalid, '"}'])
+  assert.equal(JSON.parse(await damaged.text()).title, '\uFFFD(')
+  await assert.rejects(readManuscriptText(damaged), /UTF-8/)
+})
 
 test('private backups round-trip drafts across sections separately from the manuscript', () => {
   const original = exampleDocument()

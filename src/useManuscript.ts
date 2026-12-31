@@ -4,6 +4,7 @@ import {
   paragraph, parseBackup, replaceParagraph, serializeBackup, uid, withSnapshot,
 } from './model'
 import type { Language, Manuscript, Mode } from './model'
+import { ParagraphRequests } from './requests'
 
 const documentKey = 'parallel-paper.manuscript.v1'
 const viewKey = 'parallel-paper.view.v1'
@@ -61,6 +62,7 @@ export function useManuscript() {
   const current = useRef(doc)
   const [notes, setNotes] = useState(() => loadNotes(initial.doc))
   const activeNotes = useRef(notes)
+  const pendingNotes = useRef(false)
   const [noteSaveError, setNoteSaveError] = useState(false)
   const [sectionId, selectSection] = useState(initial.sectionId)
   const section = doc.sections.find(s => s.id === sectionId) ?? doc.sections[0]
@@ -76,16 +78,24 @@ export function useManuscript() {
   const pendingSave = useRef(false)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const translateTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
-  const requests = useRef(new Map<string, AbortController>())
+  const [requests] = useState(() => new ParagraphRequests())
   const typing = useRef({ id: '', lang: '', at: 0 })
 
-  function saveNotes(next: Map<string, string>) {
+  function writeNotes(silent = false) {
+    try {
+      sessionStorage.setItem(notesKey(current.current), JSON.stringify(Object.fromEntries(activeNotes.current)))
+      pendingNotes.current = false
+    } catch { /* Keep the draft in memory and retry before leaving the page. */ }
+    if (!silent) setNoteSaveError(pendingNotes.current)
+  }
+
+  function saveNotes(next: Map<string, string>, newDocument = false) {
+    // A new document with no drafts has nothing to lose. Clearing the last
+    // draft in an existing document still needs a successful write.
+    pendingNotes.current = !newDocument || next.size > 0
     activeNotes.current = next
     setNotes(next)
-    try {
-      sessionStorage.setItem(notesKey(current.current), JSON.stringify(Object.fromEntries(next)))
-      setNoteSaveError(false)
-    } catch { setNoteSaveError(next.size > 0) }
+    writeNotes()
   }
 
   function changeNote(id: string, text: string) {
@@ -97,6 +107,7 @@ export function useManuscript() {
 
   function flush(silent = false) {
     clearTimeout(saveTimer.current)
+    if (pendingNotes.current) writeNotes(silent)
     if (!pendingSave.current) return
     try {
       if (unreadable.current) return
@@ -136,16 +147,14 @@ export function useManuscript() {
   function cancel(id: string) {
     clearTimeout(translateTimers.current.get(id))
     translateTimers.current.delete(id)
-    requests.current.get(id)?.abort()
-    requests.current.delete(id)
+    requests.cancel(id)
     status(id)
   }
 
   function cancelAll() {
     for (const timer of translateTimers.current.values()) clearTimeout(timer)
     translateTimers.current.clear()
-    for (const controller of requests.current.values()) controller.abort()
-    requests.current.clear()
+    requests.cancelAll()
     typing.current.id = ''
   }
 
@@ -159,12 +168,12 @@ export function useManuscript() {
     const visibility = () => { if (document.visibilityState === 'hidden') flush() }
     const beforeUnload = (event: BeforeUnloadEvent) => {
       flush()
-      if (pendingSave.current) { event.preventDefault(); event.returnValue = '' }
+      if (pendingSave.current || pendingNotes.current) { event.preventDefault(); event.returnValue = '' }
     }
     const otherTab = (event: StorageEvent) => {
       if (event.key !== documentKey && event.key !== null) return
       if (event.newValue === baseline.current) return
-      if (pendingSave.current || activeNotes.current.size || event.newValue === null) {
+      if (pendingSave.current || pendingNotes.current || activeNotes.current.size || event.newValue === null) {
         setSaveError(conflictMessage)
         return
       }
@@ -199,7 +208,8 @@ export function useManuscript() {
     } catch { /* Report document write failures through saveError. */ }
   }, [doc.id, section.id, autoSync])
 
-  async function assist(id: string, action: 'translate' | 'revise', requested?: Language, instruction = '') {
+  async function assist(id: string, mode: 'auto' | 'translate' | 'revise', requested?: Language, instruction = '') {
+    const action = mode === 'auto' ? 'translate' : mode
     const original = getParagraph(current.current, id)
     if (!original) return false
     cancel(id)
@@ -217,14 +227,13 @@ export function useManuscript() {
       status(id, { busy: false, error: '请先填写段落正文和批注。' })
       return false
     }
-    const controller = new AbortController()
-    requests.current.set(id, controller)
+    const signal = requests.start(id, mode === 'auto')
     status(id, { busy: true })
     try {
       const response = await fetch('/api/assist', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, source, en: original.en, zh: original.zh, instruction: instruction.trim() }),
-        signal: controller.signal,
+        signal,
       })
       const result = await response.json().catch(() => null)
       if (!response.ok) throw new Error(typeof result?.error === 'string' ? result.error : '请求失败，请检查 AI 设置后重试。')
@@ -232,7 +241,7 @@ export function useManuscript() {
           !result[target].trim() || (action === 'revise' && !result[source].trim())) {
         throw new Error('AI 返回的双语段落不完整，原文已保留。')
       }
-      if (requests.current.get(id) !== controller || getParagraph(current.current, id) !== original) return false
+      if (signal.aborted || getParagraph(current.current, id) !== original) return false
       typing.current.id = ''
       const label = action === 'translate' ? '同步前' : '批注修改前 · ' + instruction.trim().slice(0, 120)
       commit(replaceParagraph(current.current, id, p => ({
@@ -243,18 +252,18 @@ export function useManuscript() {
       status(id)
       return true
     } catch (error) {
-      if (requests.current.get(id) === controller) {
+      if (!signal.aborted) {
         status(id, { busy: false, error: error instanceof Error ? error.message : '连接失败，请稍后重试。' })
       }
       return false
     } finally {
-      if (requests.current.get(id) === controller) requests.current.delete(id)
+      requests.finish(id, signal)
     }
   }
 
   function scheduleTranslation(id: string, lang: Language) {
     clearTimeout(translateTimers.current.get(id))
-    translateTimers.current.set(id, setTimeout(() => void assist(id, 'translate', lang), 1400))
+    translateTimers.current.set(id, setTimeout(() => void assist(id, 'auto', lang), 1400))
   }
 
   function edit(id: string, lang: Language, text: string, composing = false) {
@@ -282,6 +291,7 @@ export function useManuscript() {
     if (!enabled) {
       for (const timer of translateTimers.current.values()) clearTimeout(timer)
       translateTimers.current.clear()
+      for (const id of requests.cancelAutomatic()) status(id)
     }
   }
 
@@ -354,7 +364,7 @@ export function useManuscript() {
     cancelAll()
     setActivity({})
     commit(next)
-    saveNotes(drafts)
+    saveNotes(drafts, true)
     setGlossary('')
     const annotated = next.sections.find(section => section.paragraphs.some(item => drafts.has(item.id)))
     selectSection(annotated?.id ?? next.sections[0].id)

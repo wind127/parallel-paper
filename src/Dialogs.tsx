@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { ArrowDownToLine, Check, FileText, FileArchive, Languages, X } from 'lucide-react'
 import type { ManuscriptController } from './useManuscript'
-import { importProse, readBackupFile } from './model'
+import { importProse, readBackupFile, readManuscriptText } from './model'
 import type { Language } from './model'
 import { CheckPanel } from './CheckPanel'
 
@@ -56,9 +56,10 @@ export function Dialogs({ name, c, ai, setAI, close, notify }: Props) {
       {name === 'export' ? t("完整备份", "Full backup") : t("当前文稿副本", "Current draft")}{t("包含批注草稿（", " with draft notes (")}{c.notes.size} {t("条）", ")")}</label>
     <p>{t("批注将以明文保存在 JSON 中。Markdown 始终不含批注。", "JSON stores notes in plain text. Markdown never includes notes.")}</p>
   </div>
-  async function submit(e: FormEvent) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (busy) return
+    const form = e.currentTarget
     setBusy(true); setError('')
     try {
       if (name === 'settings') {
@@ -69,7 +70,8 @@ export function Dialogs({ name, c, ai, setAI, close, notify }: Props) {
         notify(t("模型设置已保存", "Model settings saved"))
       } else if (name === 'import') {
         if (!file || !/\.(md|markdown|txt|json)$/i.test(file.name)) throw Error('请选择 Markdown、纯文本或 JSON 文稿备份。')
-        const raw = await file.text()
+        const raw = await readManuscriptText(file, t('请使用 UTF-8 编码的文件，当前文稿已保留。', 'Choose a UTF-8 file. Your manuscript is unchanged.'))
+        if (!form.isConnected) return
         const imported = /\.json$/i.test(file.name) ? readBackupFile(raw) : { doc: importProse(raw, source, file.name), notes: new Map<string, string>() }
         backup()
         c.importBackup(imported.doc, imported.notes)
@@ -102,7 +104,7 @@ export function Dialogs({ name, c, ai, setAI, close, notify }: Props) {
       <label>{t("API 密钥", "API key")}<input autoComplete="off" type="password" value={apiKey} placeholder={ai.hasApiKey ? t("留空以沿用同一服务的密钥", "Leave blank to reuse this service’s key") : t("本机免密模型可留空", "Optional for a local service without authentication")} onChange={e => setKey(e.target.value)}/></label>
       <p className="form-note">{t("这里的设置在本次服务运行期间有效。长期配置可写入项目的 .env 文件。", "Settings last until the server stops. Use the project .env file to persist them.")}</p>
     </> : name === 'import' ? <><p className="dialog-intro">{t("可导入单语 Markdown 或纯文本草稿，也可恢复 JSON 备份。导入前会先下载当前文稿的副本。", "Import Markdown or plain text in one language, or restore JSON. A copy of your current draft downloads first.")}</p>
-      <label>{t("文稿文件", "Manuscript file")}<input type="file" accept=".md,.markdown,.txt,.json" required onChange={e => setFile(e.target.files?.[0])}/></label>
+      <label>{t("文稿文件", "Manuscript file")}<input type="file" accept=".md,.markdown,.txt,.json" required disabled={busy} onChange={e => setFile(e.target.files?.[0])}/></label>
       {file && !/\.json$/i.test(file.name) && <label>{t("原文语言", "Source language")}<select value={source} onChange={e => setSource(e.target.value as Language)}><option value="en">{t("英文", "English")}</option><option value="zh">{t("中文", "Chinese")}</option></select></label>}</> : <>
       {name === 'new' && <p className="dialog-intro">{t("开始写作前，将先下载当前文稿的 JSON 副本。", "A JSON copy of the current manuscript downloads first.")}</p>}
       <label>{name.includes('section') ? t("英文节名", "English section title") : t("文稿名称", "Manuscript title")}<input autoFocus required maxLength={300} value={title} onChange={e => setTitle(e.target.value)}/></label>

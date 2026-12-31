@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ArrowDownToLine, ArrowUpRight, CheckCircle2, CornerUpLeft } from 'lucide-react'
 import { changedSpan, checkTerms, compareDocuments, checkAlignment, riskNames } from './checks'
 import type { AlignmentRisk, Change } from './checks'
-import { readBackupFile } from './model'
+import { readBackupFile, readManuscriptText } from './model'
 import type { Manuscript } from './model'
 import type { ManuscriptController } from './useManuscript'
 
@@ -56,7 +56,7 @@ export function CheckPanel({ c, close }: { c: ManuscriptController; close: () =>
     if (file.size > 10 * 1024 * 1024) { setMessage(t("请使用不超过 10 MiB 的备份。", "Select a backup of 10 MiB or less.")); return }
     setMessage(t("正在读取备份…", "Reading backup…"))
     try {
-      const raw = await file.text()
+      const raw = await readManuscriptText(file)
       if (id !== request.current) return
       setBaseline(readBackupFile(raw).doc)
       setMessage('')
